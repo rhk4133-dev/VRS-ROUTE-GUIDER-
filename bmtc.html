@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRS BMTC Data Engine</title>
+<style>
+.bmtcRouteCard{border:1px solid #dedfe2;border-radius:16px;padding:14px;margin:12px 0;background:#fff}
+.bmtcRouteTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bmtcRouteNumber{font-size:18px;font-weight:800;color:#0064e0}
+.bmtcRouteCount{font-size:12px;color:#65676b;background:#f1f4f8;padding:5px 9px;border-radius:20px}
+.bmtcRouteName{font-size:13px;color:#333;margin-top:5px;font-weight:600}
+.bmtcRouteDesc{font-size:12px;color:#65676b;margin-top:3px}
+.bmtcVariant{font-size:12px;color:#65676b;font-weight:700;margin:12px 0 5px}
+.bmtcStopList{margin-top:8px}
+.bmtcRouteCard .stop{padding-top:8px;padding-bottom:8px}
+</style>
+</head>
+<body>
+<script>
+/*
+  VRS ROUTE GUIDER - BMTC GTFS DATA ENGINE
+  Keep this file and bmtc-data.json.gz in the same GitHub Pages folder.
+  This page is loaded invisibly by home.html and communicates with it
+  using postMessage. It does not replace the driver's visible interface.
+*/
+(function(){
+  "use strict";
+  let DB = null;
+  let loadError = null;
+
+  const send = (message) => {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(message, window.location.origin);
+    }
+  };
+
+  function clean(value){
+    return String(value || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/bengaluru|bangalore|bus stand|bus station|bus stop|terminal|t t m c|ttmc/g, " ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim().replace(/\s+/g, " ");
+  }
+
+  const STOP_ALIASES = {
+    "majestic": ["majestic", "kempegowda", "kbs"],
+    "kempegowda": ["kempegowda", "majestic", "kbs"],
+    "shivajinagar": ["shivajinagar", "shivajinagara"],
+    "yeshwanthpur": ["yeshwanthpur", "yesvantpur", "yeshwanthapura"],
+    "kr market": ["kr market", "kalasipalya"],
+    "krishnarajendra market": ["kr market", "kalasipalya"],
+    "banashankari": ["banashankari"],
+    "shantinagar": ["shantinagar", "shantinagara"],
+    "electronic city": ["electronic city", "electroniccity"],
+    "kr puram": ["kr puram", "krishnarajapuram"],
+    "whitefield": ["whitefield", "white field"],
+    "hebbal": ["hebbal"],
+    "yelahanka": ["yelahanka"]
+  };
+
+  function aliasesFor(label){
+    const key = clean(label);
+    // Handle the labels used by the existing VRS driver picker.
+    if (key.includes("majestic") || key.includes("kempegowda")) return ["majestic"];
+    if (key.includes("shivajinagar")) return ["shivajinagara"];
+    if (key.includes("kr market") || key.includes("kalasipalya")) return ["kr market", "kalasipalya"];
+    const aliases = STOP_ALIASES[key] || [key];
+    return [...new Set(aliases.map(clean).filter(Boolean))];
+  }
+
+  function findCandidates(label){
+    const aliases = aliasesFor(label);
+    const scored = [];
+    for (const s of DB.stops) {
+      const name = clean(s[1]);
+      if (!name) continue;
+      let score = 0;
+      for (const a of aliases) {
+        if (!a) continue;
+        if (name === a) score = Math.max(score, 100);
+        else if (name.includes(a) || a.includes(name)) score = Math.max(score, 85);
+        else {
+          const at = a.split(" ").filter(x => x.length > 2);
+          const nt = name.split(" ").filter(x => x.length > 2);
+          const hits = at.filter(x => nt.some(y => y.startsWith(x) || x.startsWith(y))).length;
+          if (hits) score = Math.max(score, 40 + hits * 15);
+        }
+      }
+      if (score >= 55) scored.push({id:s[0], name:s[1], score});
+    }
+    scored.sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name));
+    // Include all exact/nearby platform records for major terminals.
+    const topScore = scored.length ? scored[0].score : 0;
+    return scored.filter(x => x.score >= Math.max(55, topScore - 15)).slice(0,120);
+  }
+
+  function searchRoutes(startLabel, endLabel){
+    if (!DB) throw new Error(loadError || "BMTC database is still loading");
+    const starts = findCandidates(startLabel);
+    const ends = findCandidates(endLabel);
+    if (!starts.length) return {routes:[], startFound:false, endFound:ends.length>0};
+    if (!ends.length) return {routes:[], startFound:true, endFound:false};
+
+    const startIds = new Set(starts.map(x=>x.id));
+    const endIds = new Set(ends.map(x=>x.id));
+    const output = [];
+
+    for (const route of DB.routes) {
+      const [routeId, shortName, longName, description, patterns] = route;
+      const matches = [];
+      const signatures = new Set();
+
+      for (const pattern of patterns) {
+        const ids = pattern.s;
+        for (let from=0; from<ids.length; from++) {
+          if (!startIds.has(ids[from])) continue;
+          let to = -1;
+          for (let i=from+1;i<ids.length;i++) {
+            if (endIds.has(ids[i])) { to=i; break; }
+          }
+          if (to < 0) continue;
+
+          const segmentIds = ids.slice(from,to+1);
+          const signature = segmentIds.join("|");
+          if (signatures.has(signature)) continue;
+          signatures.add(signature);
+
+          const segment = segmentIds.map((id,index)=>{
+            const s = DB.stopById[id];
+            return {
+              id,
+              name: s ? s[0] : id,
+              arrival: pattern.a && pattern.a[from+index] ? pattern.a[from+index] : ""
+            };
+          });
+          matches.push({
+            headsign: pattern.h || "",
+            direction: pattern.d || "",
+            stops: segment
+          });
+        }
+      }
+
+      if (matches.length) {
+        output.push({
+          routeId,
+          number: shortName || "BMTC",
+          name: longName || "",
+          description: description || "",
+          variants: matches
+        });
+      }
+    }
+
+    output.sort((a,b)=>String(a.number).localeCompare(String(b.number),undefined,{numeric:true}) || a.name.localeCompare(b.name));
+    return {routes:output, startFound:true, endFound:true};
+  }
+
+  async function loadDatabase(){
+    try {
+      const response = await fetch("bmtc-data.json.gz", {cache:"force-cache"});
+      if (!response.ok) throw new Error("Could not download BMTC data (HTTP " + response.status + ")");
+      if (!("DecompressionStream" in window)) throw new Error("This browser cannot open the compressed BMTC data. Please use the latest Chrome browser.");
+      const stream = new Blob([await response.arrayBuffer()]).stream().pipeThrough(new DecompressionStream("gzip"));
+      const text = await new Response(stream).text();
+      DB = JSON.parse(text);
+      DB.stopById = Object.create(null);
+      for (const s of DB.stops) DB.stopById[s[0]] = [s[1],s[2],s[3]];
+      resolveReady(true);
+      send({type:"VRS_BMTC_READY", routes:DB.routes.length, stops:DB.stops.length, patterns:DB.routes.reduce((n,r)=>n+r[4].length,0)});
+    } catch (e) {
+      loadError = e.message || "BMTC data could not be loaded";
+      resolveReady(false);
+      send({type:"VRS_BMTC_ERROR", message:loadError});
+    }
+  }
+
+  window.addEventListener("message", function(event){
+    if (event.origin !== window.location.origin) return;
+    const msg = event.data || {};
+    if (msg.type !== "VRS_BMTC_SEARCH") return;
+    try {
+      const result = searchRoutes(msg.start, msg.end);
+      send({type:"VRS_BMTC_RESULTS", requestId:msg.requestId, result});
+    } catch(e) {
+      send({type:"VRS_BMTC_ERROR", requestId:msg.requestId, message:e.message || "BMTC search failed"});
+    }
+  });
+
+  // Replace the old OSM-based showStops() in the parent home.html.
+  // This keeps the driver's existing layout, picker, login and trip buttons.
+  let parentRequest = 0;
+  let resolveReady;
+  const readyPromise = new Promise(resolve => { resolveReady = resolve; });
+
+  function renderInHome(startLabel, endLabel, result, requestNo){
+    let doc;
+    try { doc = window.parent.document; } catch(e) { return; }
+    const startInput = doc.getElementById("startLoc");
+    const endInput = doc.getElementById("endLoc");
+    const stopsEl = doc.getElementById("stops");
+    const statusEl = doc.getElementById("status");
+    if (!stopsEl || !statusEl || requestNo !== parentRequest) return;
+    if (!startInput || !endInput || startInput.value.trim() !== startLabel || endInput.value.trim() !== endLabel) return;
+
+    stopsEl.innerHTML = "";
+    const make = (tag, cls, text) => {
+      const el = doc.createElement(tag);
+      if (cls) el.className = cls;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+    const status = (message, color) => { statusEl.textContent = message; statusEl.style.color = color || "#65676b"; };
+
+    if (!result.startFound || !result.endFound) {
+      const missing = !result.startFound ? startLabel : endLabel;
+      stopsEl.appendChild(make("div", "none", "No matching BMTC stop was found for " + missing + ". This dataset covers Bengaluru BMTC, not the other Karnataka towns in your picker."));
+      status("Selected location is not in the BMTC database", "#d32f2f");
+      return;
+    }
+    if (!result.routes.length) {
+      stopsEl.appendChild(make("div", "none", "No direct BMTC bus route was found between these locations in the dataset. Connecting buses are not included in this result."));
+      status("No direct BMTC route found", "#d32f2f");
+      return;
+    }
+
+    const heading = make("div", "sh", result.routes.length + " matching BMTC routes");
+    stopsEl.appendChild(heading);
+
+    result.routes.forEach(route => {
+      const card = make("section", "bmtcRouteCard");
+      const top = make("div", "bmtcRouteTop");
+      const number = make("span", "bmtcRouteNumber", route.number);
+      const count = make("span", "bmtcRouteCount", route.variants.length + (route.variants.length === 1 ? " pattern" : " patterns"));
+      top.append(number, count);
+      card.appendChild(top);
+      if (route.name) card.appendChild(make("div", "bmtcRouteName", route.name));
+      if (route.description) card.appendChild(make("div", "bmtcRouteDesc", route.description));
+
+      route.variants.forEach((variant, vi) => {
+        if (route.variants.length > 1) card.appendChild(make("div", "bmtcVariant", "Route pattern " + (vi + 1) + (variant.headsign ? " • " + variant.headsign : "")));
+        else if (variant.headsign) card.appendChild(make("div", "bmtcVariant", "Destination: " + variant.headsign));
+        const list = make("div", "bmtcStopList");
+        variant.stops.forEach((stop, index) => {
+          const row = make("div", "stop" + (index === 0 ? " s" : index === variant.stops.length - 1 ? " e" : ""), stop.name);
+          list.appendChild(row);
+        });
+        card.appendChild(list);
+      });
+      stopsEl.appendChild(card);
+    });
+    status("Loaded " + result.routes.length + " matching BMTC routes", "#1fa65a");
+  }
+
+  function installParentBridge(){
+    try {
+      const p = window.parent;
+      if (!p || p === window || !p.document) return;
+      p.showStops = async function(start, end){
+        const requestNo = ++parentRequest;
+        const startLabel = String(start || "").trim();
+        const endLabel = String(end || "").trim();
+        const statusEl = p.document.getElementById("status");
+        const stopsEl = p.document.getElementById("stops");
+        if (stopsEl) stopsEl.innerHTML = "";
+        if (statusEl) { statusEl.textContent = "Loading BMTC route data..."; statusEl.style.color = "#65676b"; }
+        const ready = await readyPromise;
+        if (requestNo !== parentRequest) return;
+        if (!ready || !DB) {
+          if (statusEl) { statusEl.textContent = loadError || "BMTC database could not be loaded"; statusEl.style.color = "#d32f2f"; }
+          return;
+        }
+        try {
+          const result = searchRoutes(startLabel, endLabel);
+          renderInHome(startLabel, endLabel, result, requestNo);
+        } catch(e) {
+          if (statusEl) { statusEl.textContent = e.message || "BMTC route search failed"; statusEl.style.color = "#d32f2f"; }
+        }
+      };
+    } catch(e) {
+      console.error("Could not connect BMTC engine to home.html", e);
+    }
+  }
+
+  // Install before loading the compressed file so the old OSM request is not used.
+  installParentBridge();
+  loadDatabase();
+})();
+</script>
+</body>
+</html>
