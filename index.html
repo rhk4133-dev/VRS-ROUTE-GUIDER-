@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VRS ROUTE GUIDER - Log in</title>
+<style>
+  :root{--blue:#0064e0;--blue2:#0a6cff;--line:#dedfe2;--muted:#65676b;--ink:#0b0b0c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;background:#fff;color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;justify-content:center}
+  .wrap{width:100%;max-width:420px;padding:56px 24px 40px;display:flex;flex-direction:column;align-items:center}
+
+  .logo{width:90px;height:90px;border-radius:50%;background:var(--blue2);display:flex;align-items:center;justify-content:center}
+  .name{margin:14px 0 0;font-size:15px;font-weight:700;letter-spacing:2px}
+  .tag{margin:4px 0 0;font-size:13px;color:var(--muted)}
+
+  form{width:100%;margin-top:56px}
+  .input{width:100%;height:58px;padding:0 24px;margin-bottom:14px;border:1.5px solid var(--line);border-radius:30px;
+    font-size:17px;color:var(--ink);background:#fff;outline:0;transition:border-color .2s,box-shadow .2s}
+  .input::placeholder{color:var(--muted)}
+  .input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0064e022}
+
+  .plabel{font-size:14px;color:var(--muted);margin:6px 0 10px 8px}
+  .pins{position:relative;display:flex;justify-content:space-between;gap:10px;height:58px;margin-bottom:18px}
+  .pin{flex:1;min-width:0;height:58px;border:1.5px solid var(--line);border-radius:30px;text-align:center;font-size:24px;
+    outline:0;background:#fff;color:var(--ink);transition:transform .35s ease,opacity .4s,border-color .2s,box-shadow .2s}
+  .pin:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0064e022}
+  .tick{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#1fa65a;
+    display:flex;align-items:center;justify-content:center;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+  .tick.on{transform:scale(1)}
+  .tick path{stroke-dasharray:40;stroke-dashoffset:40}
+  .tick.on path{animation:draw .45s .25s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+  .btn{width:100%;height:56px;border:0;border-radius:30px;background:var(--blue);color:#fff;font-size:18px;font-weight:600;cursor:pointer;transition:.15s}
+  .btn:active{transform:scale(.98);background:#0057c2}
+  #msg{text-align:center;margin-top:14px;min-height:20px;font-size:14px;font-weight:600}
+  .forgot{margin-top:26px;font-size:17px;font-weight:500;color:var(--ink);background:none;border:0;cursor:pointer}
+  .foot{margin-top:auto;padding-top:60px;font-size:12px;color:var(--muted);letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo">
+    <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21s6.5-5.600 6.500-11A6.500 6.500 0 0 0 5.500 10C5.500 15.400 12 21 12 21z" fill="#fff" stroke="none"/>
+      <circle cx="12" cy="10" r="2.400" fill="#0a6cff" stroke="none"/>
+    </svg>
+  </div>
+  <div class="name">VRS ROUTE GUIDER</div>
+  <div class="tag">Drive Smart • Reach Better</div>
+
+  <form onsubmit="event.preventDefault();login()">
+    <input class="input" id="uid" placeholder="Driver ID" autocomplete="username">
+
+    <div class="plabel">Password (4 digits)</div>
+    <div class="pins" id="pins">
+      <input class="pin" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input class="pin" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input class="pin" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input class="pin" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+      <div class="tick" id="tick">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>
+      </div>
+    </div>
+
+    <button class="btn" type="submit">Log in</button>
+    <div id="msg"></div>
+  </form>
+
+  <button class="forgot" onclick="forgot()">Forgotten password?</button>
+  <div class="foot">© VRS ROUTE GUIDER</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDSGfbo8Cr50r_7tPIy0O9D9v6_CxIcQiE",
+  authDomain: "github-321ee.firebaseapp.com",
+  projectId: "github-321ee",
+  storageBucket: "github-321ee.firebasestorage.app",
+  messagingSenderId: "38031092291",
+  appId: "1:38031092291:web:80aa166a3e43b593f042f6"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+
+if (sessionStorage.getItem("user")) location.replace("home.html");
+
+const pins = [...document.querySelectorAll(".pin")];
+const msg = document.getElementById("msg");
+const tick = document.getElementById("tick");
+const pinsBox = document.getElementById("pins");
+let busy = false;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function show(t, c){ msg.style.color = c; msg.innerText = t; }
+
+async function hash(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+window.forgot = function(){ show("Contact admin to reset your password", "#65676b"); };
+
+pins.forEach((p, i) => {
+  p.addEventListener("input", () => {
+    p.value = p.value.replace(/\D/g, "").slice(0, 1);
+    if (p.value && i < 3) pins[i + 1].focus();
+    if (pins.every(x => x.value)) login();
+  });
+  p.addEventListener("keydown", e => {
+    if (e.key === "Backspace" && !p.value && i > 0) pins[i - 1].focus();
+  });
+  p.addEventListener("paste", e => {
+    const d = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 4);
+    if (!d) return;
+    e.preventDefault();
+    [...d].forEach((c, k) => pins[k].value = c);
+    pins[Math.min(d.length, 3)].focus();
+    if (d.length === 4) login();
+  });
+});
+
+function wrong(text){
+  show(text, "#d32f2f");
+  pinsBox.classList.remove("shake"); void pinsBox.offsetWidth; pinsBox.classList.add("shake");
+  pins.forEach(p => p.value = "");
+  pins[0].focus();
+}
+
+async function successAnimation(){
+  pins.forEach(p => p.blur());
+  const lefts = pins.map(p => p.offsetLeft);
+
+  for (let r = 0; r < 4; r++){
+    const perm = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+    pins.forEach((p, i) => {
+      p.style.transform = `translateX(${lefts[perm[i]] - lefts[i]}px) rotate(${(Math.random() * 16 - 8).toFixed(1)}deg)`;
+    });
+    await sleep(380);
+  }
+
+  const mid = pins.reduce((s, p) => s + p.offsetLeft + p.offsetWidth / 2, 0) / 4;
+  pins.forEach((p, i) => {
+    p.style.transform = `translateX(${mid - (lefts[i] + p.offsetWidth / 2)}px) scale(.4)`;
+    p.style.borderColor = "#1fa65a";
+  });
+  await sleep(450);
+
+  pins.forEach(p => p.style.opacity = 0);
+  tick.classList.add("on");
+  await sleep(1000);
+}
+
+window.login = async function(){
+  if (busy) return;
+  const id = document.getElementById("uid").value.trim();
+  const pass = pins.map(p => p.value).join("");
+
+  if (!id){ show("Enter Driver ID", "#d32f2f"); document.getElementById("uid").focus(); return; }
+  if (pass.length !== 4){ show("Enter 4 digit password", "#d32f2f"); return; }
+  if (id.includes("/")){ wrong("User not found"); return; }
+
+  busy = true;
+  show("Checking...", "#65676b");
+  try{
+    const snap = await getDoc(doc(db, "users", id));
+    if (!snap.exists()){ wrong("User not found"); busy = false; return; }
+    if (snap.data().password !== await hash(pass)){ wrong("Wrong password"); busy = false; return; }
+
+    sessionStorage.setItem("user", id);
+    show("", "#000");
+    await successAnimation();
+    location.href = "home.html";
+  }catch(e){
+    wrong("Error: " + e.message);
+    busy = false;
+  }
+};
+</script>
+</body>
+</html>
