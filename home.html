@@ -7,10 +7,12 @@
 
 <style>
 :root{
-  --blue:#0064e0;
-  --line:#dedfe2;
-  --muted:#65676b;
-  --ink:#0b0b0c;
+  --blue:#0866df;
+  --line:#e1e5eb;
+  --muted:#687080;
+  --ink:#101828;
+  --green:#159957;
+  --red:#df3838;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -22,15 +24,15 @@ body{
 header{
   display:flex;align-items:center;justify-content:space-between;
   padding:14px 18px;border-bottom:1px solid var(--line);
-  position:relative;
+  position:relative;background:#fff;z-index:20;
 }
-header h1{margin:0;font-size:18px;font-weight:800;letter-spacing:1px}
+header h1{margin:0;font-size:18px;font-weight:850;letter-spacing:.7px}
 .menuBtn{background:none;border:0;padding:6px;cursor:pointer}
 .dropdown{
   display:none;position:absolute;right:14px;top:56px;
   background:#fff;border:1px solid var(--line);
   border-radius:14px;box-shadow:0 8px 24px #0002;
-  min-width:150px;z-index:20;overflow:hidden;
+  min-width:150px;z-index:30;overflow:hidden;
 }
 .dropdown.open{display:block}
 .dropdown button{
@@ -38,117 +40,121 @@ header h1{margin:0;font-size:18px;font-weight:800;letter-spacing:1px}
   background:#fff;text-align:left;font-size:16px;
 }
 main{
-  flex:1;overflow-y:auto;padding:28px 20px;
+  flex:1;overflow-y:auto;padding:24px 20px 28px;
   max-width:480px;width:100%;margin:0 auto;
 }
 label{
   display:block;font-size:14px;color:var(--muted);
-  margin:0 0 8px 8px;
+  margin:0 0 8px 8px;font-weight:650;
 }
-.box{position:relative;margin-bottom:20px}
+.box{position:relative;margin-bottom:19px}
 .input{
-  width:100%;height:58px;padding:0 24px;
-  border:1.5px solid var(--line);border-radius:30px;
-  font-size:17px;outline:0;background:#fff;color:var(--ink);
+  width:100%;height:56px;padding:0 20px;
+  border:1.5px solid var(--line);border-radius:28px;
+  font-size:16px;outline:0;background:#fff;color:var(--ink);
 }
-.input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0064e022}
+.input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0866df20}
 .input:disabled{background:#f4f5f7}
 .list{
-  display:none;position:absolute;left:0;right:0;top:64px;
-  max-height:300px;overflow-y:auto;background:#fff;
-  border:1px solid var(--line);border-radius:18px;
-  box-shadow:0 10px 28px #0003;z-index:10;
+  display:none;position:absolute;left:0;right:0;top:62px;
+  max-height:260px;overflow-y:auto;background:#fff;
+  border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 10px 28px #0003;z-index:15;
 }
 .list.open{display:block}
 .letter{
-  position:sticky;top:0;background:#f4f5f7;
-  padding:6px 18px;font-size:13px;
-  font-weight:700;color:var(--blue);
+  position:sticky;top:0;background:#f3f6fa;
+  padding:7px 16px;font-size:12px;font-weight:800;color:var(--blue);
 }
 .item{
-  padding:13px 18px;font-size:16px;
+  padding:13px 16px;font-size:15px;
   border-bottom:1px solid #f0f1f4;cursor:pointer;
 }
 .item:active{background:#eef4ff}
-.none{padding:16px 18px;color:var(--muted)}
+.none{padding:15px;color:var(--muted);font-size:14px}
 #status{
-  text-align:center;font-weight:600;
-  font-size:14px;min-height:22px;margin-top:10px;
+  text-align:center;font-weight:650;
+  font-size:13px;min-height:22px;margin-top:12px;
 }
-#stops{margin-top:10px}
-.sh{
-  font-size:14px;color:var(--muted);
-  margin:12px 0 14px 8px;font-weight:600;
-}
-.stop{
-  position:relative;padding:9px 0 9px 32px;
-  font-size:15px;line-height:1.4;
-}
-.stop::before{
-  content:"";position:absolute;left:8px;top:14px;
-  width:10px;height:10px;border-radius:50%;
-  background:var(--blue);
-}
-.stop::after{
-  content:"";position:absolute;left:12px;
-  top:26px;bottom:-14px;width:2px;background:#cfd6e4;
-}
-.stop:last-child::after{display:none}
-.stop.s::before{background:#1fa65a}
-.stop.e::before{background:#d32f2f}
-.stop.s,.stop.e{font-weight:700}
-footer{
-  display:flex;gap:12px;padding:14px 20px calc(18px + env(safe-area-inset-bottom));
-  border-top:1px solid var(--line);
-  max-width:480px;width:100%;margin:0 auto;
-}
-footer button{
-  flex:1;height:56px;border:0;border-radius:30px;
-  font-size:17px;font-weight:600;color:#fff;cursor:pointer;
-}
-#startBtn{background:#1fa65a}
-#endBtn{background:#d32f2f}
-footer button:disabled{opacity:.4;cursor:not-allowed}
-footer button:active:not(:disabled){transform:scale(.97)}
-
-/* BMTC route cards */
+.sh{font-size:14px;color:var(--muted);margin:16px 0 12px;font-weight:700}
 .bmtcRouteCard{
   border:1px solid var(--line);border-radius:16px;
   padding:14px;margin:12px 0;background:#fff;
 }
+.bmtcRouteCard.selected{border:2px solid var(--blue);background:#f7faff}
 .bmtcRouteTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bmtcRouteNumber{font-size:18px;font-weight:800;color:var(--blue)}
-.bmtcRouteCount{font-size:12px;color:var(--muted);background:#f1f4f8;padding:5px 9px;border-radius:20px}
-.bmtcRouteName{font-size:13px;color:#333;margin-top:5px;font-weight:600}
+.bmtcRouteNumber{font-size:19px;font-weight:850;color:var(--blue)}
+.bmtcRouteCount{font-size:11px;color:var(--muted);background:#f1f4f8;padding:5px 9px;border-radius:20px}
+.bmtcRouteName{font-size:13px;color:#333;margin-top:5px;font-weight:650}
 .bmtcRouteDesc{font-size:12px;color:var(--muted);margin-top:3px}
 .bmtcVariant{font-size:12px;color:var(--muted);font-weight:700;margin:12px 0 5px}
 .bmtcStopList{margin-top:8px}
-.bmtcRouteCard .stop{padding-top:8px;padding-bottom:8px}
-
-.bmtcRouteCard.selected{border:2px solid var(--blue);background:#f7faff}
+.stop{position:relative;padding:8px 0 8px 30px;font-size:14px;line-height:1.4}
+.stop:before{
+  content:"";position:absolute;left:7px;top:13px;
+  width:10px;height:10px;border-radius:50%;background:var(--blue);
+}
+.stop:after{
+  content:"";position:absolute;left:11px;top:25px;
+  bottom:-13px;width:2px;background:#cfd6e4;
+}
+.stop:last-child:after{display:none}
+.stop.s{font-weight:800}
+.stop.s:before{background:var(--green)}
+.stop.e{font-weight:800}
+.stop.e:before{background:var(--red)}
 .bmtcSelectBtn{
   width:100%;margin-top:12px;height:44px;border:1.5px solid var(--blue);
   border-radius:24px;background:#fff;color:var(--blue);
-  font-size:14px;font-weight:700;cursor:pointer
+  font-size:14px;font-weight:800;cursor:pointer;
 }
 .bmtcSelectBtn.selected{background:var(--blue);color:#fff}
 .bmtcSelectedInfo{
   padding:12px 14px;border-radius:14px;background:#eef5ff;
-  border:1px solid #cfe0ff;color:#174a91;font-size:14px;font-weight:650;
-  margin:12px 0
+  border:1px solid #cfe0ff;color:#174a91;font-size:13px;
+  font-weight:650;margin:12px 0;
 }
-
+.conditionBox{
+  border:1px solid var(--line);border-radius:17px;
+  padding:15px;margin:8px 0 20px;background:#fff;
+}
+.conditionTitle{font-size:14px;font-weight:800;margin-bottom:12px}
+.conditionButtons{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.conditionBtn{
+  min-height:76px;border:1.5px solid var(--line);
+  background:#fff;border-radius:13px;color:#465064;
+  font-size:13px;font-weight:800;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  cursor:pointer;
+}
+.conditionBtn .symbol{font-size:23px;line-height:1}
+.conditionBtn.active[data-value="Empty"]{border:2px solid #159957;background:#effaf3;color:#12824a}
+.conditionBtn.active[data-value="Standing"]{border:2px solid #d58a16;background:#fff8e9;color:#a96900}
+.conditionBtn.active[data-value="Full"]{border:2px solid #df3838;background:#fff0f0;color:#c52e2e}
+.conditionHint{font-size:11px;color:var(--muted);margin-top:10px}
+footer{
+  display:flex;gap:12px;padding:13px 20px calc(16px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:#fff;
+  max-width:480px;width:100%;margin:0 auto;
+}
+footer button{
+  flex:1;height:54px;border:0;border-radius:28px;
+  font-size:16px;font-weight:750;color:#fff;cursor:pointer;
+}
+#startBtn{background:var(--green)}
+#endBtn{background:var(--red)}
+footer button:disabled{opacity:.4;cursor:not-allowed}
+footer button:active:not(:disabled){transform:scale(.98)}
+.smallNote{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
 </style>
 </head>
 
 <body>
-
 <header>
   <h1>VRS ROUTE GUIDER</h1>
   <button class="menuBtn" id="menuBtn" aria-label="Menu">
-    <svg width="28" height="28" viewBox="0 0 24 24"
-         fill="none" stroke="#0b0b0c" stroke-width="2.4"
-         stroke-linecap="round">
+    <svg width="27" height="27" viewBox="0 0 24 24"
+      fill="none" stroke="#101828" stroke-width="2.3" stroke-linecap="round">
       <path d="M3 6h18M3 12h18M3 18h18"/>
     </svg>
   </button>
@@ -158,32 +164,55 @@ footer button:active:not(:disabled){transform:scale(.97)}
 </header>
 
 <main>
-  <label for="startLoc">Start Location</label>
+  <label for="startLoc">START LOCATION</label>
   <div class="box">
     <input class="input" id="startLoc"
-      placeholder="Select start bus stand" autocomplete="off">
+      placeholder="Select Bengaluru bus stop" autocomplete="off">
     <div class="list" id="startList"></div>
   </div>
 
-  <label for="endLoc">End Location</label>
+  <label for="endLoc">DESTINATION</label>
   <div class="box">
     <input class="input" id="endLoc"
-      placeholder="Select end bus stand" autocomplete="off">
+      placeholder="Select Bengaluru bus stop" autocomplete="off">
     <div class="list" id="endList"></div>
   </div>
 
+  <section class="conditionBox">
+    <div class="conditionTitle">BUS CONDITION</div>
+    <div class="conditionButtons">
+      <button type="button" class="conditionBtn" data-value="Empty"
+        onclick="selectCondition('Empty')">
+        <span class="symbol">🚌</span>
+        <span>Empty</span>
+      </button>
+      <button type="button" class="conditionBtn" data-value="Standing"
+        onclick="selectCondition('Standing')">
+        <span class="symbol">👥</span>
+        <span>Standing</span>
+      </button>
+      <button type="button" class="conditionBtn" data-value="Full"
+        onclick="selectCondition('Full')">
+        <span class="symbol">🧍</span>
+        <span>Full</span>
+      </button>
+    </div>
+    <div class="conditionHint">Select the current passenger condition of your bus.</div>
+  </section>
+
   <div id="stops"></div>
-  <div id="status">Loading BMTC database...</div>
+  <div id="status">Loading Bengaluru BMTC database...</div>
+  <div class="smallNote">Showing Bengaluru BMTC bus stops only</div>
 </main>
 
 <footer>
-  <button id="startBtn" onclick="startTrip()" disabled>Start Trip</button>
-  <button id="endBtn" onclick="endTrip()" disabled>End Trip</button>
+  <button id="startBtn" onclick="startTrip()" disabled>START TRIP</button>
+  <button id="endBtn" onclick="endTrip()" disabled>END TRIP</button>
 </footer>
 
-<!-- Keep bmtc.html and bmtc-data.json.gz beside this file in the same GitHub folder. -->
-<iframe id="bmtcFrame" src="bmtc.html"
-  title="BMTC route database" aria-hidden="true"
+<!-- Keep bmtc.html and bmtc-data.json.gz in the same GitHub folder. -->
+<iframe id="bmtcFrame" src="bmtc.html" title="BMTC database"
+  aria-hidden="true"
   style="position:absolute;width:0;height:0;border:0;visibility:hidden"></iframe>
 
 <script>
@@ -192,82 +221,35 @@ if(!sessionStorage.getItem("user")){
   location.replace("index.html");
 }
 
-/* KARNATAKA BUS STANDS - EXISTING LIST PRESERVED */
+/* BENGALURU BMTC STOPS ONLY */
 const TOWNS = [
-"Bengaluru Majestic (Kempegowda)","Bengaluru Shantinagar",
-"Bengaluru Shivajinagar","Bengaluru Yeshwanthpur",
-"Bengaluru Satellite (Mysore Road)","Bengaluru KR Puram",
-"Bengaluru Yelahanka","Bengaluru Hebbal",
-"Bengaluru Banashankari","Bengaluru Jayanagar",
-"Bengaluru Kengeri","Bengaluru Electronic City",
-"Bengaluru Whitefield","Devanahalli","Doddaballapura",
-"Hoskote","Nelamangala",
-"Bagalkot","Badami","Bilgi","Guledgudda","Hungund",
-"Ilkal","Jamkhandi","Mudhol","Rabkavi Banhatti","Terdal",
-"Ballari","Hospet","Hagaribommanahalli","Hadagali",
-"Harapanahalli","Kampli","Kotturu","Kudligi",
-"Kurugodu","Sandur","Siruguppa",
-"Belagavi","Athani","Bailhongal","Chikkodi","Gokak",
-"Hukkeri","Kagwad","Khanapur","Kittur","Kudachi",
-"Mudalgi","Murgod","Nipani","Raibag","Ramdurg",
-"Sankeshwar","Savadatti","Yaragatti",
-"Bidar","Aurad","Basavakalyan","Bhalki","Chitguppa",
-"Hulsoor","Humnabad","Kamalnagar",
-"Chamarajanagar","Gundlupet","Hanur","Kollegal","Yelandur",
-"Chikkaballapur","Bagepalli","Chintamani","Gauribidanur",
-"Gudibanda","Sidlaghatta",
-"Chikkamagaluru","Ajjampura","Birur","Kadur","Koppa",
-"Mudigere","Narasimharajapura","Sringeri","Tarikere",
-"Chitradurga","Bharamasagara","Challakere","Hiriyur",
-"Holalkere","Hosadurga","Molakalmuru",
-"Mangaluru","Bantwal","Belthangady","Dharmasthala",
-"Kadaba","Moodabidri","Puttur","Subramanya","Sullia",
-"Surathkal","Uppinangady",
-"Davanagere","Channagiri","Harihara","Honnali","Jagalur","Nyamathi",
-"Hubballi","Dharwad","Alnavar","Annigeri","Kalghatgi",
-"Kundgol","Navalgund",
-"Gadag","Betageri","Lakshmeshwar","Mundargi","Nargund",
-"Ron","Shirahatti",
-"Hassan","Alur","Arakalgud","Arsikere","Belur",
-"Channarayapatna","Halebidu","Holenarasipura",
-"Sakleshpura","Shravanabelagola",
-"Haveri","Byadgi","Hanagal","Hirekerur","Ranebennur",
-"Rattihalli","Savanur","Shiggaon",
-"Kalaburagi","Afzalpur","Aland","Chincholi","Chittapur",
-"Jewargi","Kalagi","Kamalapur","Sedam","Shahabad","Yadrami",
-"Madikeri","Gonikoppal","Kushalanagara","Napoklu",
-"Ponnampet","Somwarpet","Virajpet",
-"Kolar","Bangarapet","KGF (Kolar Gold Fields)","Malur",
-"Mulbagal","Robertsonpet","Srinivaspur",
-"Koppal","Gangavathi","Kanakagiri","Karatagi","Kukanur",
-"Kushtagi","Yelburga",
-"Mandya","Krishnarajpet","Maddur","Malavalli","Melukote",
-"Nagamangala","Pandavapura","Srirangapatna",
-"Mysuru","Bannur","Hootagalli","Hunsur","Jayapura",
-"KR Nagar","Nanjangud","Periyapatna","Saragur","T Narasipura",
-"Raichur","Devadurga","Lingasugur","Manvi","Maski",
-"Mudgal","Sindhanur","Sirwar",
-"Ramanagara","Bidadi","Channapatna","Harohalli",
-"Kanakapura","Magadi",
-"Shivamogga","Anandapura","Bhadravathi","Hosanagara",
-"Jog Falls","Sagara","Shikaripura","Sorab","Thirthahalli",
-"Tumakuru","Chikkanayakanahalli","Gubbi","Huliyar",
-"Koratagere","Kunigal","Madhugiri","Pavagada","Sira",
-"Tiptur","Turuvekere",
-"Udupi","Brahmavar","Byndoor","Hebri","Karkala","Kaup",
-"Kundapura","Manipal","Padubidri",
-"Karwar","Ankola","Bhatkal","Dandeli","Gokarna","Haliyal",
-"Honnavar","Joida","Kumta","Mundgod","Siddapur",
-"Sirsi","Yellapur",
-"Vijayapura","Babaleshwar","Basavana Bagewadi",
-"Chadchan","Devar Hippargi","Indi","Muddebihal",
-"Sindagi","Talikoti","Tikota",
-"Yadgir","Gurmitkal","Hunsagi","Shahapur","Shorapur","Wadagera"
+  "Bengaluru Majestic (Kempegowda)",
+  "Bengaluru Shantinagar",
+  "Bengaluru Shivajinagar",
+  "Bengaluru Yeshwanthpur",
+  "Bengaluru Satellite (Mysore Road)",
+  "Bengaluru KR Puram",
+  "Bengaluru Yelahanka",
+  "Bengaluru Hebbal",
+  "Bengaluru Banashankari",
+  "Bengaluru Jayanagar",
+  "Bengaluru Kengeri",
+  "Bengaluru Electronic City",
+  "Bengaluru Whitefield",
+  "Bengaluru Bommanahalli",
+  "Bengaluru Silk Board",
+  "Bengaluru BTM Layout",
+  "Bengaluru HSR Layout",
+  "Bengaluru Koramangala",
+  "Bengaluru Madiwala",
+  "Bengaluru Marathahalli",
+  "Bengaluru Indiranagar",
+  "Bengaluru Vijayanagar",
+  "Bengaluru Rajajinagar",
+  "Bengaluru KR Market"
 ];
 
-const STANDS = [...new Set(TOWNS)]
-  .sort((a,b)=>a.localeCompare(b))
-  .map(n=>n+" Bus Stand");
+const STANDS=[...new Set(TOWNS)].sort((a,b)=>a.localeCompare(b));
 
 /* ELEMENTS */
 const startLoc=document.getElementById("startLoc");
@@ -284,12 +266,23 @@ let tripActive=false;
 let bmtcReady=false;
 let bmtcError="";
 let selectedRoute=null;
+let selectedCondition="";
 let requestCounter=0;
 const pendingRequests=new Map();
 
-function say(message,color="#65676b"){
+function say(message,color="#687080"){
   statusEl.textContent=message;
   statusEl.style.color=color;
+}
+
+/* BUS CONDITION */
+function selectCondition(value){
+  if(tripActive)return;
+  selectedCondition=value;
+  document.querySelectorAll(".conditionBtn").forEach(button=>{
+    button.classList.toggle("active",button.dataset.value===value);
+  });
+  say("Bus condition selected: "+value,"#159957");
 }
 
 /* BMTC ENGINE MESSAGE BRIDGE */
@@ -300,16 +293,21 @@ window.addEventListener("message",function(event){
   if(msg.type==="VRS_BMTC_READY"){
     bmtcReady=true;
     bmtcError="";
-    say("BMTC database ready • "+Number(msg.routes||0).toLocaleString()+" routes available","#1fa65a");
-    if(startLoc.value.trim() && endLoc.value.trim() && !tripActive) refreshPreview();
+    say("Bengaluru BMTC database ready","#159957");
+    if(startLoc.value.trim()&&endLoc.value.trim()&&!tripActive){
+      refreshPreview();
+    }
     return;
   }
 
   if(msg.type==="VRS_BMTC_ERROR"){
     bmtcError=msg.message||"BMTC database could not be loaded";
-    say(bmtcError,"#d32f2f");
+    say(bmtcError,"#df3838");
     const pending=pendingRequests.get(msg.requestId);
-    if(pending){pending.reject(new Error(bmtcError));pendingRequests.delete(msg.requestId);}
+    if(pending){
+      pending.reject(new Error(bmtcError));
+      pendingRequests.delete(msg.requestId);
+    }
     return;
   }
 
@@ -325,21 +323,19 @@ window.addEventListener("message",function(event){
 function requestBmtcRoutes(start,end){
   return new Promise((resolve,reject)=>{
     if(!bmtcFrame.contentWindow){
-      reject(new Error("BMTC engine frame is not available"));
+      reject(new Error("BMTC database frame is unavailable"));
       return;
     }
     if(!bmtcReady){
-      reject(new Error(bmtcError||"BMTC database is still loading. Please wait a moment."));
+      reject(new Error(bmtcError||"BMTC database is still loading. Please wait."));
       return;
     }
     const requestId=++requestCounter;
     pendingRequests.set(requestId,{resolve,reject});
     bmtcFrame.contentWindow.postMessage({
-      type:"VRS_BMTC_SEARCH",
-      requestId,
-      start,
-            end
+      type:"VRS_BMTC_SEARCH",requestId,start,end
     },location.origin);
+
     setTimeout(()=>{
       if(pendingRequests.has(requestId)){
         pendingRequests.delete(requestId);
@@ -349,10 +345,10 @@ function requestBmtcRoutes(start,end){
   });
 }
 
-/* LOCATION PICKER */
+/* BUS STOP SUGGESTIONS */
 function closeAll(except){
-  document.querySelectorAll(".list").forEach(l=>{
-    if(l!==except) l.classList.remove("open");
+  document.querySelectorAll(".list").forEach(list=>{
+    if(list!==except)list.classList.remove("open");
   });
 }
 
@@ -363,44 +359,46 @@ function setupPicker(inputId,listId){
   function render(){
     const q=input.value.trim().toLowerCase();
     let items=q
-      ? STANDS.filter(s=>s.toLowerCase().includes(q))
-      : STANDS;
+      ?STANDS.filter(stop=>stop.toLowerCase().includes(q))
+      :STANDS;
 
     if(q){
       items.sort((a,b)=>
         Number(b.toLowerCase().startsWith(q))-
-        Number(a.toLowerCase().startsWith(q)) ||
+        Number(a.toLowerCase().startsWith(q))||
         a.localeCompare(b)
       );
     }
 
     list.innerHTML="";
+
     if(!items.length){
-      const d=document.createElement("div");
-      d.className="none";
-      d.textContent="No bus stand found";
-      list.appendChild(d);
+      const empty=document.createElement("div");
+      empty.className="none";
+      empty.textContent="No Bengaluru BMTC stop found";
+      list.appendChild(empty);
     }else{
       let last="";
-      items.forEach(s=>{
-        if(!q && s[0].toUpperCase()!==last){
-          last=s[0].toUpperCase();
-          const h=document.createElement("div");
-          h.className="letter";
-          h.textContent=last;
-          list.appendChild(h);
+      items.forEach(stop=>{
+        if(!q&&stop[0].toUpperCase()!==last){
+          last=stop[0].toUpperCase();
+          const heading=document.createElement("div");
+          heading.className="letter";
+          heading.textContent=last;
+          list.appendChild(heading);
         }
-        const d=document.createElement("div");
-        d.className="item";
-        d.textContent=s;
-        d.addEventListener("pointerdown",e=>{
+
+        const item=document.createElement("div");
+        item.className="item";
+        item.textContent=stop;
+        item.addEventListener("pointerdown",e=>{
           e.preventDefault();
-          input.value=s;
+          input.value=stop;
           list.classList.remove("open");
           input.blur();
           refreshPreview();
         });
-        list.appendChild(d);
+        list.appendChild(item);
       });
     }
     list.classList.add("open");
@@ -431,7 +429,7 @@ document.addEventListener("click",()=>{
   dropdown.classList.remove("open");
 });
 
-/* DISPLAY MATCHING BMTC ROUTES AND THEIR STOPS */
+/* ROUTE STOP DISPLAY */
 function addRow(name,type=""){
   const div=document.createElement("div");
   div.className="stop "+type;
@@ -442,23 +440,23 @@ function addRow(name,type=""){
 async function showStops(start,end,id){
   stopsEl.innerHTML="";
   if(!bmtcReady){
-    say(bmtcError||"Loading BMTC database. Please wait...","#65676b");
+    say(bmtcError||"Loading BMTC database. Please wait...");
     return;
   }
-  say("Finding all matching BMTC routes...");
+
+  say("Finding matching Bengaluru BMTC routes...");
   try{
     const result=await requestBmtcRoutes(start,end);
     if(id!==tripId)return;
     renderBmtcResults(start,end,result);
   }catch(error){
     if(id!==tripId)return;
-    console.error("BMTC route search error:",error);
-    stopsEl.innerHTML="";
+    console.error(error);
     const message=document.createElement("div");
     message.className="none";
     message.textContent=error.message||"Unable to search BMTC routes.";
     stopsEl.appendChild(message);
-    say("BMTC route search failed","#d32f2f");
+    say("BMTC route search failed","#df3838");
   }
 }
 
@@ -467,41 +465,39 @@ function renderBmtcResults(start,end,result){
   selectedRoute=null;
   startBtn.disabled=true;
 
-  if(!result.startFound || !result.endFound){
+  if(!result.startFound||!result.endFound){
     const missing=!result.startFound?start:end;
     const message=document.createElement("div");
     message.className="none";
-    message.textContent="No matching BMTC stop was found for "+missing+". This dataset covers Bengaluru BMTC, not the other Karnataka towns in your picker.";
+    message.textContent="Could not match "+missing+" in the BMTC database. Try another Bengaluru BMTC stop.";
     stopsEl.appendChild(message);
-    say("Selected location is not in the BMTC database","#d32f2f");
+    say("Selected stop was not found","#df3838");
     return;
   }
-  if(!result.routes || !result.routes.length){
+
+  if(!result.routes||!result.routes.length){
     const message=document.createElement("div");
     message.className="none";
-    message.textContent="No direct BMTC bus route was found between these locations in the dataset. This result does not combine connecting buses.";
+    message.textContent="No direct BMTC route found between these stops. Connecting buses are not included in this result.";
     stopsEl.appendChild(message);
-    say("No direct BMTC route found","#d32f2f");
+    say("No direct BMTC route found","#df3838");
     return;
   }
 
   const heading=document.createElement("div");
   heading.className="sh";
-  heading.textContent=result.routes.length+" matching BMTC routes • Select the route you are driving";
+  heading.textContent=result.routes.length+" matching BMTC routes";
   stopsEl.appendChild(heading);
 
   const selectedInfo=document.createElement("div");
   selectedInfo.className="bmtcSelectedInfo";
-  selectedInfo.id="selectedRouteInfo";
-  selectedInfo.textContent="No route selected. Select one route below to enable Start Trip.";
+  selectedInfo.textContent="Select the route you are driving.";
   stopsEl.appendChild(selectedInfo);
 
   result.routes.forEach((route,routeIndex)=>{
     (route.variants||[]).forEach((variant,variantIndex)=>{
       const card=document.createElement("section");
       card.className="bmtcRouteCard";
-      card.dataset.routeIndex=routeIndex;
-      card.dataset.variantIndex=variantIndex;
 
       const top=document.createElement("div");
       top.className="bmtcRouteTop";
@@ -538,20 +534,25 @@ function renderBmtcResults(start,end,result){
         card.appendChild(headsign);
       }
 
-      const list=document.createElement("div");
-      list.className="bmtcStopList";
+      const stopList=document.createElement("div");
+      stopList.className="bmtcStopList";
       (variant.stops||[]).forEach((stop,index)=>{
         const last=index===variant.stops.length-1;
-        list.appendChild(addRow(stop.name,index===0?"s":last?"e":""));
+        stopList.appendChild(addRow(
+          stop.name,
+          index===0?"s":last?"e":""
+        ));
       });
-      card.appendChild(list);
+      card.appendChild(stopList);
 
       const selectBtn=document.createElement("button");
       selectBtn.type="button";
       selectBtn.className="bmtcSelectBtn";
       selectBtn.textContent="Select this route";
+
       selectBtn.addEventListener("click",()=>{
         if(tripActive)return;
+
         selectedRoute={
           routeId:route.routeId,
           number:route.number||"BMTC",
@@ -559,74 +560,101 @@ function renderBmtcResults(start,end,result){
           description:route.description||"",
           headsign:variant.headsign||"",
           stops:variant.stops||[],
-          start,
-          end
+          start,end
         };
+
         document.querySelectorAll(".bmtcRouteCard").forEach(c=>{
           c.classList.remove("selected");
           const b=c.querySelector(".bmtcSelectBtn");
-          if(b){b.classList.remove("selected");b.textContent="Select this route";}
+          if(b){
+            b.classList.remove("selected");
+            b.textContent="Select this route";
+          }
         });
+
         card.classList.add("selected");
         selectBtn.classList.add("selected");
         selectBtn.textContent="✓ Route selected";
-        selectedInfo.textContent="Selected BMTC "+selectedRoute.number+
-          (selectedRoute.headsign?" • "+selectedRoute.headsign:"")+
-          " • "+selectedRoute.stops.length+" stops. You can now start the trip.";
+
+        selectedInfo.textContent=
+          "Selected BMTC "+selectedRoute.number+
+          " • "+selectedRoute.stops.length+
+          " stops. Ready to start.";
+
         startBtn.disabled=false;
-        say("Route "+selectedRoute.number+" selected. Ready to start trip.","#1fa65a");
+        say("Route "+selectedRoute.number+" selected","#159957");
       });
+
       card.appendChild(selectBtn);
       stopsEl.appendChild(card);
     });
   });
 
-  say("Found "+result.routes.length+" matching BMTC routes. Select one route to continue.","#1fa65a");
+  say("Select the correct BMTC route before starting.","#159957");
 }
+
+/* PART 2 CONTINUES BELOW */
 
 /* AUTOMATIC ROUTE PREVIEW */
 function refreshPreview(){
   if(tripActive)return;
+
   tripId++;
   selectedRoute=null;
   startBtn.disabled=true;
   stopsEl.innerHTML="";
-  say(bmtcReady?"":"Loading BMTC database...");
+
   const a=startLoc.value.trim();
   const b=endLoc.value.trim();
 
-  if(!STANDS.includes(a)||!STANDS.includes(b))return;
-  if(a===b){
-    say("Start and end cannot be same","#d32f2f");
+  if(!STANDS.includes(a)||!STANDS.includes(b)){
+    say("Choose both start and destination from Bengaluru stops.");
     return;
   }
-  const currentId=tripId;
-  showStops(a,b,currentId);
+
+  if(a===b){
+    say("Start and destination cannot be the same.","#df3838");
+    return;
+  }
+
+  if(!bmtcReady){
+    say(bmtcError||"Loading BMTC database...");
+    return;
+  }
+
+  showStops(a,b,tripId);
 }
 
-/* START TRIP - OPENS map.html */
+/* START TRIP */
 function startTrip(){
   const a=startLoc.value.trim();
   const b=endLoc.value.trim();
 
   if(!STANDS.includes(a)||!STANDS.includes(b)){
-    say("Select valid start and end bus stands","#d32f2f");
-    return;
-  }
-  if(a===b){
-    say("Start and end cannot be same","#d32f2f");
-    return;
-  }
-  if(!selectedRoute){
-    say("Please select a BMTC route before starting the trip","#d32f2f");
-    return;
-  }
-  if(selectedRoute.start!==a || selectedRoute.end!==b){
-    say("Selected route does not match the current locations. Search again.","#d32f2f");
+    say("Select valid Bengaluru BMTC stops.","#df3838");
     return;
   }
 
-  // Save the driver's selected route so map.html can display it.
+  if(a===b){
+    say("Start and destination cannot be the same.","#df3838");
+    return;
+  }
+
+  if(!selectedRoute){
+    say("Please select a BMTC route first.","#df3838");
+    return;
+  }
+
+  if(!selectedCondition){
+    say("Please select Empty, Standing or Full bus condition.","#df3838");
+    return;
+  }
+
+  if(selectedRoute.start!==a||selectedRoute.end!==b){
+    say("Selected route does not match. Search again.","#df3838");
+    return;
+  }
+
   const tripData={
     routeId:selectedRoute.routeId,
     number:selectedRoute.number,
@@ -636,18 +664,20 @@ function startTrip(){
     start:a,
     end:b,
     stops:selectedRoute.stops,
+    busCondition:selectedCondition,
     startedAt:Date.now()
   };
 
   try{
     sessionStorage.setItem("vrsActiveTrip",JSON.stringify(tripData));
   }catch(error){
-    console.error("Could not save active trip:",error);
-    say("Could not save trip details. Please try again.","#d32f2f");
+    console.error(error);
+    say("Could not save trip details. Please try again.","#df3838");
     return;
   }
 
-  say("Opening live trip map...","#1fa65a");
+  tripActive=true;
+  say("Opening trip map...","#159957");
   location.href="map.html";
 }
 
@@ -655,16 +685,24 @@ function startTrip(){
 function endTrip(){
   tripActive=false;
   sessionStorage.removeItem("vrsActiveTrip");
+
   tripId++;
   selectedRoute=null;
+  selectedCondition="";
+
+  document.querySelectorAll(".conditionBtn").forEach(button=>{
+    button.classList.remove("active");
+  });
+
   stopsEl.innerHTML="";
   startLoc.disabled=false;
   endLoc.disabled=false;
   startLoc.value="";
   endLoc.value="";
+
   startBtn.disabled=true;
   endBtn.disabled=true;
-  say("Trip ended","#65676b");
+  say("Trip ended.");
 }
 
 /* LOGOUT */
@@ -672,6 +710,4 @@ function logout(){
   sessionStorage.removeItem("user");
   location.replace("index.html");
 }
-</script>
-</body>
-</html>
+  
