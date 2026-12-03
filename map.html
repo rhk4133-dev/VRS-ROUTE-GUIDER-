@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VRS ROUTE GUIDER - Live Trip</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -17,90 +17,103 @@
   --green:#159957;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;font-family:Arial,system-ui,sans-serif}
-body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);background:white}
+html,body{height:100%;margin:0;font-family:system-ui,Arial,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden;background:#fff;color:var(--ink)}
 
 header{
   height:58px;flex:none;display:flex;align-items:center;
   justify-content:space-between;padding:0 15px;
-  border-bottom:1px solid var(--line)
+  border-bottom:1px solid var(--line);background:#fff;z-index:500
 }
-.brand{font-size:16px;font-weight:850}
-.live{display:flex;align-items:center;gap:8px;color:var(--green);font-size:11px;font-weight:800}
-.dot{height:9px;width:9px;border-radius:50%;background:#16a36a}
+.brand{font-size:16px;font-weight:850;letter-spacing:.5px}
+.live{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:var(--green)}
+.dot{width:8px;height:8px;background:#16a36a;border-radius:50%}
 
 #map{flex:1;min-height:120px;width:100%;background:#eaf0f6}
 
 .panel{
-  flex:none;background:white;border-top:1px solid var(--line);
+  flex:none;background:#fff;border-top:1px solid var(--line);
   padding:12px 15px calc(12px + env(safe-area-inset-bottom));
-  max-height:55%;overflow-y:auto
+  box-shadow:0 -5px 20px #10213a12;
+  max-height:58%;overflow-y:auto;z-index:400
 }
 .routehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .routeNo{font-size:21px;font-weight:850;color:var(--blue)}
-.tripstate{font-size:10px;font-weight:800;color:var(--green);background:#eaf8f0;padding:8px 10px;border-radius:20px}
+.tripstate{font-size:10px;font-weight:800;color:var(--green);background:#eaf8f0;padding:7px 10px;border-radius:20px}
 
 .fromto{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
-.place{min-width:0;background:#f5f8fc;border:1px solid #edf1f6;border-radius:12px;padding:10px}
+.place{min-width:0;background:#f5f8fc;border:1px solid #edf1f6;border-radius:12px;padding:9px 10px}
 .place small{display:block;color:var(--muted);font-size:10px;font-weight:750}
-.place strong{display:block;font-size:13px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.place strong{display:block;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.info{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin:9px 0}
-.condition,.next{border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:9px}
-.condition{display:flex;align-items:center;justify-content:space-between}
-.condition small,.next small{font-size:11px;color:var(--muted);font-weight:800}
+.info{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin:8px 0}
+.condition{
+  display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px
+}
+.condition small{font-size:11px;color:var(--muted);font-weight:750}
 .condition strong{font-size:13px;color:#174a91}
-.next{background:#f4f8ff;border-color:#dce9ff}
-.next small{display:block;color:#55729b}
-.next strong{display:block;color:#174a91;font-size:15px;margin-top:4px}
+
+.next{border:1px solid #dce9ff;background:#f4f8ff;border-radius:13px;padding:10px 12px;margin-top:9px}
+.next small{display:block;color:#55729b;font-size:10px;font-weight:800}
+.next strong{display:block;color:#174a91;font-size:15px;margin-top:2px}
 
 #statusMessage{
-  display:none;margin-top:9px;padding:10px;border-radius:10px;
-  background:#fff4df;color:#805300;font-size:12px;line-height:1.4
+  display:none;background:#fff7e6;color:#875400;
+  border-radius:10px;padding:9px 11px;font-size:12px;margin-top:8px
 }
+
 .test{
-  margin-top:12px;padding:12px;border:1px dashed var(--blue);
-  border-radius:13px;background:#f4f8ff
+  margin-top:12px;padding:12px;border:1.5px dashed var(--blue);
+  border-radius:14px;background:#f4f8ff
 }
-.testTitle{font-size:12px;font-weight:850;color:var(--blue);margin-bottom:10px}
+.testTitle{font-size:13px;font-weight:850;color:var(--blue);margin-bottom:10px}
 .testButtons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-button{cursor:pointer;font-family:inherit}
 .testBtn{
-  min-height:50px;border:0;border-radius:12px;
-  background:var(--blue);color:white;font-weight:850;font-size:14px
+  height:55px;border:0;border-radius:13px;
+  background:var(--blue);color:#fff;font-size:15px;font-weight:850
 }
 .reset{grid-column:1/-1;background:#e8edf5;color:#263449}
-.actions{display:flex;gap:10px;margin-top:12px}
-.actionBtn{height:47px;border:0;border-radius:12px;font-weight:850;font-size:14px}
-.back{background:#edf2f7;color:#263449;padding:0 18px}
-.end{flex:1;background:#e53935;color:white}
 
-.bus-marker{width:46px;height:46px;display:grid;place-items:center}
+.actions{display:flex;gap:10px;margin-top:12px}
+.btn{height:47px;border:0;border-radius:13px;font-size:14px;font-weight:800}
+.back{background:#edf2f7;color:#263449;padding:0 17px}
+.end{flex:1;background:#e53935;color:#fff}
+
+.bus-marker{width:46px;height:46px;display:grid;place-items:center;filter:drop-shadow(0 4px 3px #0005)}
 .bus-shell{
   width:39px;height:39px;border-radius:12px;
   background:linear-gradient(145deg,#1682ff,#0649b8);
-  border:2px solid white;display:grid;place-items:center;font-size:23px;
-  box-shadow:0 2px 7px #002b6b66
+  border:2px solid #fff;box-shadow:0 2px 7px #002b6b66;
+  display:grid;place-items:center;font-size:24px
 }
-.stop-pin{width:13px;height:13px;border-radius:50%;background:white;border:3px solid var(--blue)}
-.stop-pin.done{background:var(--green);border-color:white;box-shadow:0 0 0 2px var(--green)}
+.stop-pin{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #0866df;box-shadow:0 1px 4px #0005}
+.stop-pin.done{background:#159957;border-color:#fff;box-shadow:0 0 0 2px #159957}
 
-.overlay{
+.condition-overlay{
   display:none;position:fixed;inset:0;z-index:2000;
-  background:#10182899;align-items:center;justify-content:center;padding:20px
+  background:#10182888;align-items:center;justify-content:center;padding:22px
 }
-.popup{width:100%;max-width:380px;background:white;border-radius:18px;padding:22px}
-.popup h2{margin:0 0 8px;font-size:20px}
-.popup p{font-size:13px;color:var(--muted)}
-.choice{
-  display:block;width:100%;height:50px;margin-top:9px;
-  border:1px solid #dce4ef;border-radius:11px;
-  background:#f7f9fc;font-weight:850;color:#172b48
+.condition-card{
+  width:100%;max-width:390px;background:#fff;border-radius:20px;
+  padding:23px 19px;box-shadow:0 15px 45px #0003
 }
-.later{width:100%;height:42px;border:0;background:white;color:var(--muted);font-weight:750}
+.condition-card h2{font-size:20px;margin:0 0 7px}
+.condition-card p{font-size:13px;color:#667085;margin:0 0 19px}
+.condition-options{display:grid;gap:10px}
+.condition-choice{
+  width:100%;height:53px;border:1px solid #dce4ef;
+  border-radius:12px;background:#f7f9fc;color:#172b48;
+  font-size:15px;font-weight:800
+}
+.condition-later{
+  width:100%;height:43px;margin-top:12px;border:0;
+  background:#fff;color:#667085;font-weight:750
+}
 
 @media(min-width:700px){
-  .panel{width:440px;max-height:60%;position:absolute;left:18px;bottom:18px;border:1px solid var(--line);border-radius:18px}
+  .panel{width:440px;max-height:58%;position:absolute;left:18px;bottom:18px;border:1px solid var(--line);border-radius:18px}
+  header{height:64px}
 }
 </style>
 </head>
@@ -123,17 +136,17 @@ button{cursor:pointer;font-family:inherit}
 
   <div class="fromto">
     <div class="place">
-      <small>STARTING POINT</small>
+      <small>Starting point</small>
       <strong id="fromName">—</strong>
     </div>
     <div class="place">
-      <small>DESTINATION</small>
+      <small>Destination</small>
       <strong id="toName">—</strong>
     </div>
   </div>
 
   <div class="info">
-    <span id="progress">Loading route...</span>
+    <span id="progress">Loading selected route...</span>
     <span id="accuracy">GPS: —</span>
   </div>
 
@@ -143,7 +156,7 @@ button{cursor:pointer;font-family:inherit}
   </div>
 
   <div class="next">
-    <small>NEXT BUS STOP</small>
+    <small>Next bus stop</small>
     <strong id="nextStop">Loading stops...</strong>
   </div>
 
@@ -159,20 +172,24 @@ button{cursor:pointer;font-family:inherit}
   </div>
 
   <div class="actions">
-    <button class="actionBtn back" onclick="backHome()">BACK</button>
-    <button class="actionBtn end" onclick="endTrip()">END TRIP</button>
+    <button class="btn back" onclick="backHome()">BACK</button>
+    <button class="btn end" onclick="finishTrip()">END TRIP</button>
   </div>
 
 </section>
 
-<div class="overlay" id="conditionOverlay">
-  <div class="popup">
+<div class="condition-overlay" id="conditionOverlay">
+  <div class="condition-card">
     <h2>Bus condition</h2>
     <p id="conditionStopText">Select the current bus condition.</p>
-    <button class="choice" onclick="saveCondition('EMPTY')">EMPTY</button>
-    <button class="choice" onclick="saveCondition('STANDING')">STANDING</button>
-    <button class="choice" onclick="saveCondition('FULL')">FULL</button>
-    <button class="later" onclick="closePopup()">NOT NOW</button>
+
+    <div class="condition-options">
+      <button class="condition-choice" onclick="selectCondition('EMPTY')">EMPTY</button>
+      <button class="condition-choice" onclick="selectCondition('STANDING')">STANDING</button>
+      <button class="condition-choice" onclick="selectCondition('FULL')">FULL</button>
+    </div>
+
+    <button class="condition-later" onclick="closeConditionPopup()">Not now</button>
   </div>
 </div>
 
@@ -181,13 +198,14 @@ button{cursor:pointer;font-family:inherit}
 <script>
 "use strict";
 
-/* STARTUP DIAGNOSTIC */
-alert("VRS MAP JAVASCRIPT STARTED");
-
-/* SHORTCUT */
 const $ = id => document.getElementById(id);
 
-/* TRIP DATA */
+/* LOGIN CHECK */
+if(!sessionStorage.getItem("user")){
+  location.replace("index.html");
+}
+
+/* READ SELECTED TRIP FROM HOME.HTML */
 let trip = null;
 
 try{
@@ -196,408 +214,201 @@ try{
   console.error(error);
 }
 
-if(!trip){
-  $("statusMessage").style.display = "block";
-  $("statusMessage").textContent =
-    "No selected trip found. Go back and select a BMTC route.";
-  $("progress").textContent = "No trip selected";
-}else{
-
-  if(!trip.tripId){
-    trip.tripId = "VRS_" + Date.now();
-    sessionStorage.setItem("vrsActiveTrip",JSON.stringify(trip));
-  }
-
-  $("routeNo").textContent = "BMTC " + (trip.number || trip.name || "ROUTE");
-
-  const originalStops = Array.isArray(trip.stops) ? trip.stops : [];
-
-  function stopName(s){
-    if(typeof s === "string") return s;
-    return s?.name || s?.stopName || s?.stop_name ||
-           s?.stationName || s?.station_name || s?.title || "";
-  }
-
-  $("fromName").textContent =
-    trip.start || trip.from || trip.startPoint ||
-    stopName(originalStops[0]) || "—";
-
-  $("toName").textContent =
-    trip.end || trip.to || trip.destination ||
-    trip.destinationPoint ||
-    stopName(originalStops[originalStops.length-1]) || "—";
+if(!trip || !Array.isArray(trip.stops) || trip.stops.length < 2){
+  alert("No selected route found. Please select a route again.");
+  location.replace("home.html");
 }
 
-/* MAP INITIALIZATION */
-let map = null;
-let busMarker = null;
-let routeLine = null;
+/* TRIP DETAILS */
+$("routeNo").textContent = "BMTC " + (trip.number || "ROUTE");
+$("fromName").textContent = trip.start || "—";
+$("toName").textContent = trip.end || "—";
+
+/*
+  IMPORTANT:
+  home.html already saves all route stops with coordinates.
+  We use those stops directly. No second dataset download.
+*/
+let routeStops = trip.stops.map(stop => ({
+  id: String(stop.id ?? ""),
+  name: String(stop.name || "Bus stop"),
+  lat: Number(stop.lat),
+  lon: Number(stop.lon)
+})).filter(stop =>
+  Number.isFinite(stop.lat) &&
+  Number.isFinite(stop.lon) &&
+  stop.lat !== 0 &&
+  stop.lon !== 0 &&
+  stop.lat >= -90 &&
+  stop.lat <= 90 &&
+  stop.lon >= -180 &&
+  stop.lon <= 180
+);
+
 let stopMarkers = [];
-
-try{
-
-  if(typeof L === "undefined"){
-    throw new Error("Leaflet library did not load.");
-  }
-
-  map = L.map("map").setView([12.9716,77.5946],12);
-
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
-    maxZoom:19,
-    attribution:"© OpenStreetMap"
-  }).addTo(map);
-
-  L.control.zoom({position:"topright"}).addTo(map);
-
-  const busIcon = L.divIcon({
-    className:"",
-    html:'<div class="bus-marker"><div class="bus-shell">🚌</div></div>',
-    iconSize:[46,46],
-    iconAnchor:[23,23]
-  });
-
-  busMarker = L.marker([12.9716,77.5946],{
-    icon:busIcon,
-    zIndexOffset:1000
-  }).addTo(map);
-
-}catch(error){
-  console.error("Map error:",error);
-  showMessage("Map initialization failed: " + error.message);
-}
-
-/* ROUTE STOPS */
-let stops = [];
-let currentIndex = 0;
-let movement = 0;
-let currentConditionStop = null;
-let browserWatch = null;
-let testMode = false;
+let routeLine = null;
+let watchId = null;
+let gpsStarted = false;
 let nativeStarted = false;
+let testMode = false;
+let nextStopIndex = 1;
+let movementProgress = 0;
+let currentPopupStop = null;
 
+/* STATUS MESSAGE */
 function showMessage(message){
   $("statusMessage").style.display = "block";
   $("statusMessage").textContent = message;
 }
 
-/* DATASET STOP PARSER */
-function parseStop(row){
-  if(Array.isArray(row)){
-    return {
-      id:row[0],
-      name:row[1] || "",
-      lat:Number(row[2]),
-      lon:Number(row[3])
-    };
-  }
-
-  if(row && typeof row === "object"){
-    return {
-      id:row.id ?? row.stop_id ?? row.stopId,
-      name:row.name || row.stop_name || row.station_name || "",
-      lat:Number(row.lat ?? row.latitude),
-      lon:Number(row.lon ?? row.lng ?? row.longitude)
-    };
-  }
-
-  return null;
+function clearMessage(){
+  $("statusMessage").style.display = "none";
 }
 
-function normalizeName(name){
-  return String(name || "").toLowerCase().replace(/[^a-z0-9]/g,"");
+/* MAP */
+const map = L.map("map", {
+  zoomControl:false
+}).setView([12.9716,77.5946],12);
+
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  maxZoom:19,
+  attribution:"© OpenStreetMap"
+}).addTo(map);
+
+L.control.zoom({position:"topright"}).addTo(map);
+
+/* BUS ICON */
+const busIcon = L.divIcon({
+  className:"",
+  html:'<div class="bus-marker"><div class="bus-shell">🚌</div></div>',
+  iconSize:[46,46],
+  iconAnchor:[23,23]
+});
+
+const busMarker = L.marker([12.9716,77.5946],{
+  icon:busIcon,
+  zIndexOffset:1000
+}).addTo(map);
+
+/* DISTANCE */
+function distance(a,b){
+  const R = 6371000;
+  const rad = x => x * Math.PI / 180;
+
+  const dLat = rad(b[0]-a[0]);
+  const dLon = rad(b[1]-a[1]);
+
+  const x =
+    Math.sin(dLat/2)**2 +
+    Math.cos(rad(a[0])) *
+    Math.cos(rad(b[0])) *
+    Math.sin(dLon/2)**2;
+
+  return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-/* LOAD DATASET AND MATCH ROUTE */
-async function loadRoute(){
+/* DRAW SELECTED ROUTE */
+function renderRoute(){
 
-  if(!trip || !Array.isArray(trip.stops)){
-    $("progress").textContent = "Route data missing";
-    return;
+  if(routeStops.length < 2){
+    $("progress").textContent = "Route coordinates missing";
+    $("nextStop").textContent = "Stops unavailable";
+    showMessage("The selected route does not contain valid stop coordinates. Check the BMTC stop data in home.html.");
+    return false;
   }
 
-  $("progress").textContent = "Loading route stops...";
-
-  try{
-
-    const response = await fetch("bmtc-data.json.gz");
-
-    if(!response.ok){
-      throw new Error("Dataset HTTP error " + response.status);
-    }
-
-    if(!window.DecompressionStream){
-      throw new Error("This browser cannot decompress the BMTC dataset.");
-    }
-
-    const compressed = await response.arrayBuffer();
-
-    const stream = new Blob([compressed])
-      .stream()
-      .pipeThrough(new DecompressionStream("gzip"));
-
-    const data = JSON.parse(await new Response(stream).text());
-
-    if(!Array.isArray(data.stops)){
-      throw new Error("Dataset has no stops array.");
-    }
-
-    const dataset = data.stops.map(parseStop).filter(s=>
-      s &&
-      Number.isFinite(s.lat) &&
-      Number.isFinite(s.lon) &&
-      s.lat !== 0 && s.lon !== 0
-    );
-
-    const idMap = new Map();
-    const nameMap = new Map();
-
-    dataset.forEach(s=>{
-      if(s.id !== undefined && s.id !== null){
-        idMap.set(String(s.id),s);
-      }
-      if(s.name){
-        nameMap.set(normalizeName(s.name),s);
-      }
-    });
-
-    stops = trip.stops.map(original=>{
-
-      const name = stopName(original);
-
-      const id = typeof original === "object" && original
-        ? original.id ?? original.stop_id ?? original.stopId
-        : null;
-
-      let found = id !== null && id !== undefined
-        ? idMap.get(String(id))
-        : null;
-
-      if(!found && name){
-        found = nameMap.get(normalizeName(name));
-      }
-
-      const lat = Number(original?.lat ?? original?.latitude);
-      const lon = Number(original?.lon ?? original?.lng ?? original?.longitude);
-
-      if(!found && Number.isFinite(lat) && Number.isFinite(lon)){
-        found = {lat,lon,name,id};
-      }
-
-      if(!found) return null;
-
-      return {
-        name:name || found.name || "Bus stop",
-        id:id ?? found.id,
-        lat:found.lat,
-        lon:found.lon
-      };
-    }).filter(Boolean);
-
-    if(stops.length < 2){
-      throw new Error(
-        "Only " + stops.length + " stops matched. Route data and dataset IDs need checking."
-      );
-    }
-
-    drawRoute();
-    $("progress").textContent = stops.length + " stops loaded";
-    startNativeTracking();
-
-  }catch(error){
-
-    console.error("Route loading error:",error);
-
-    /* TRY EXISTING COORDINATES */
-    stops = trip.stops.map(s=>({
-      name:stopName(s) || "Bus stop",
-      lat:Number(s?.lat ?? s?.latitude),
-      lon:Number(s?.lon ?? s?.lng ?? s?.longitude)
-    })).filter(s=>
-      Number.isFinite(s.lat) &&
-      Number.isFinite(s.lon) &&
-      s.lat !== 0 && s.lon !== 0
-    );
-
-    if(stops.length >= 2){
-      drawRoute();
-      $("progress").textContent = stops.length + " stops loaded";
-      showMessage("Dataset matching issue. Using route coordinates already saved.");
-      startNativeTracking();
-    }else{
-      $("progress").textContent = "Route loading failed";
-      $("nextStop").textContent = "Coordinates unavailable";
-      showMessage(error.message);
-    }
-  }
-}
-
-/* DRAW ROUTE */
-function drawRoute(){
-
-  if(!map || stops.length < 2) return;
-
-  if(routeLine) map.removeLayer(routeLine);
-
-  stopMarkers = [];
-
-  const points = stops.map(s=>[s.lat,s.lon]);
+  const points = routeStops.map(stop=>[stop.lat,stop.lon]);
 
   routeLine = L.polyline(points,{
     color:"#0866df",
     weight:6,
-    opacity:.9
+    opacity:.9,
+    lineCap:"round",
+    lineJoin:"round"
   }).addTo(map);
 
-  stops.forEach((s,index)=>{
+  routeStops.forEach((stop,index)=>{
 
-    const marker = L.marker([s.lat,s.lon],{
+    const marker = L.marker([stop.lat,stop.lon],{
       icon:L.divIcon({
         className:"",
         html:'<div class="stop-pin"></div>',
-        iconSize:[13,13],
+        iconSize:[12,12],
         iconAnchor:[6,6]
       })
     }).addTo(map);
 
-    marker.bindTooltip((index+1)+". "+s.name);
+    marker.bindTooltip((index+1)+". "+stop.name);
     stopMarkers.push(marker);
   });
 
-  map.fitBounds(routeLine.getBounds(),{padding:[30,30]});
+  map.fitBounds(routeLine.getBounds(),{padding:[35,35]});
 
   busMarker.setLatLng(points[0]);
-  currentIndex = 0;
-  movement = 0;
+
+  $("progress").textContent = routeStops.length + " stops loaded";
   updateNextStop();
+
+  return true;
 }
 
 /* NEXT STOP DISPLAY */
 function updateNextStop(){
-  if(currentIndex >= stops.length){
+
+  if(nextStopIndex >= routeStops.length){
     $("nextStop").textContent = "Destination reached";
+    $("progress").textContent = "All stops completed";
     return;
   }
-  $("nextStop").textContent = stops[currentIndex].name;
+
+  $("nextStop").textContent = routeStops[nextStopIndex].name;
+  $("progress").textContent =
+    "Stop " + nextStopIndex + " of " + (routeStops.length-1);
 }
 
-/* COMPLETE STOP */
-function completeStop(index){
+/* MARK STOP COMPLETED */
+function markStopCompleted(index){
 
-  if(index < 0 || index >= stops.length) return;
+  if(index < 0 || index >= routeStops.length) return;
 
-  const element = stopMarkers[index]?.getElement();
-  const pin = element?.querySelector(".stop-pin");
+  const marker = stopMarkers[index];
+  if(marker){
+    const element = marker.getElement();
+    const pin = element?.querySelector(".stop-pin");
+    if(pin) pin.classList.add("done");
+  }
 
-  if(pin) pin.classList.add("done");
+  nextStopIndex = Math.max(nextStopIndex,index+1);
+  movementProgress = 0;
 
-  $("progress").textContent =
-    "Stop " + (index+1) + " of " + stops.length;
-
-  currentIndex = index + 1;
   updateNextStop();
+}
 
-  currentConditionStop = {
-    index,
-    name:stops[index].name
+/* SHOW CONDITION POPUP */
+function showConditionPopup(index){
+
+  if(index < 0 || index >= routeStops.length) return;
+
+  currentPopupStop = {
+    index:index,
+    name:routeStops[index].name
   };
 
   $("conditionStopText").textContent =
-    "Bus reached " + stops[index].name + ". Select bus condition.";
+    "Bus reached " + currentPopupStop.name +
+    ". Select the current bus condition.";
 
   $("conditionOverlay").style.display = "flex";
 }
 
-/* TEST BUTTON: MOVE BUS */
-function moveBus(){
-
-  if(!map || stops.length < 2){
-    showMessage("Route stops are not ready. Wait until loading finishes.");
-    return;
-  }
-
-  testMode = true;
-  $("liveText").textContent = "TEST MODE";
-
-  if(currentIndex >= stops.length){
-    showMessage("Destination reached. Press RESET TEST.");
-    return;
-  }
-
-  const from = stops[Math.max(0,currentIndex-1)];
-  const to = stops[currentIndex];
-
-  movement = Math.min(1,movement + 0.25);
-
-  const lat = from.lat + (to.lat-from.lat)*movement;
-  const lon = from.lon + (to.lon-from.lon)*movement;
-
-  busMarker.setLatLng([lat,lon]);
-  map.panTo([lat,lon]);
-
-  $("progress").textContent =
-    "Test movement " + Math.round(movement*100) + "%";
+function closeConditionPopup(){
+  $("conditionOverlay").style.display = "none";
 }
 
-/* TEST BUTTON: NEXT STOP */
-function nextStop(){
+/* SAVE CONDITION LOCALLY */
+function selectCondition(value){
 
-  if(!map || stops.length < 2){
-    showMessage("Route stops are not ready. Wait until loading finishes.");
-    return;
-  }
-
-  testMode = true;
-  $("liveText").textContent = "TEST MODE";
-
-  if(currentIndex >= stops.length){
-    showMessage("Destination reached. Press RESET TEST.");
-    return;
-  }
-
-  const index = currentIndex;
-  const stop = stops[index];
-
-  busMarker.setLatLng([stop.lat,stop.lon]);
-  map.panTo([stop.lat,stop.lon]);
-
-  movement = 0;
-  completeStop(index);
-}
-
-/* TEST BUTTON: RESET */
-function resetTest(){
-
-  if(!map || stops.length < 2){
-    showMessage("Route stops are not ready. Wait until loading finishes.");
-    return;
-  }
-
-  testMode = true;
-  currentIndex = 0;
-  movement = 0;
-  currentConditionStop = null;
-
-  stopMarkers.forEach(marker=>{
-    const pin = marker.getElement()?.querySelector(".stop-pin");
-    if(pin) pin.classList.remove("done");
-  });
-
-  busMarker.setLatLng([stops[0].lat,stops[0].lon]);
-  map.setView([stops[0].lat,stops[0].lon],15);
-
-  $("busCondition").textContent = "Not reported";
-  $("progress").textContent = "Test restarted";
-  $("liveText").textContent = "TEST MODE";
-
-  updateNextStop();
-  closePopup();
-  $("statusMessage").style.display = "none";
-}
-
-/* SAVE CONDITION */
-function saveCondition(value){
-
-  if(!currentConditionStop) return;
+  if(!currentPopupStop) return;
 
   let reports = [];
 
@@ -606,43 +417,141 @@ function saveCondition(value){
       sessionStorage.getItem("vrsConditionReports") || "[]"
     );
     if(!Array.isArray(reports)) reports = [];
-  }catch(e){
+  }catch(error){
     reports = [];
   }
 
   reports.push({
-    tripId:trip?.tripId || "",
-    route:trip?.number || "",
-    stopName:currentConditionStop.name,
-    stopIndex:currentConditionStop.index,
+    tripId:trip.tripId || "",
+    route:"BMTC " + (trip.number || ""),
+    stopName:currentPopupStop.name,
+    stopIndex:currentPopupStop.index,
     condition:value,
     time:Date.now()
   });
 
-  sessionStorage.setItem("vrsConditionReports",JSON.stringify(reports));
+  sessionStorage.setItem(
+    "vrsConditionReports",
+    JSON.stringify(reports)
+  );
 
-  $("busCondition").textContent = value;
-  closePopup();
-  currentConditionStop = null;
+  $("busCondition").textContent = value.replaceAll("_"," ");
+
+  currentPopupStop = null;
+  closeConditionPopup();
 }
 
-function closePopup(){
-  $("conditionOverlay").style.display = "none";
+/* DEVELOPER TEST: MOVE BUS */
+function moveBus(){
+
+  if(routeStops.length < 2){
+    showMessage("No route stops are available.");
+    return;
+  }
+
+  if(nextStopIndex >= routeStops.length){
+    showMessage("Destination reached. Press RESET TEST.");
+    return;
+  }
+
+  clearMessage();
+  testMode = true;
+  $("liveText").textContent = "TEST MODE";
+
+  const from = routeStops[nextStopIndex-1];
+  const to = routeStops[nextStopIndex];
+
+  movementProgress = Math.min(1,movementProgress+0.25);
+
+  const lat = from.lat + (to.lat-from.lat)*movementProgress;
+  const lon = from.lon + (to.lon-from.lon)*movementProgress;
+
+  busMarker.setLatLng([lat,lon]);
+  map.panTo([lat,lon]);
+
+  $("progress").textContent =
+    "Test movement: " + Math.round(movementProgress*100) + "%";
 }
 
-/* NATIVE TRACKING */
+/* DEVELOPER TEST: NEXT STOP */
+function nextStop(){
+
+  if(routeStops.length < 2){
+    showMessage("No route stops are available.");
+    return;
+  }
+
+  if(nextStopIndex >= routeStops.length){
+    showMessage("Destination reached. Press RESET TEST.");
+    return;
+  }
+
+  clearMessage();
+  testMode = true;
+  $("liveText").textContent = "TEST MODE";
+
+  const index = nextStopIndex;
+  const stop = routeStops[index];
+
+  busMarker.setLatLng([stop.lat,stop.lon]);
+  map.panTo([stop.lat,stop.lon]);
+
+  markStopCompleted(index);
+  showConditionPopup(index);
+}
+
+/* DEVELOPER TEST: RESET */
+function resetTest(){
+
+  if(routeStops.length < 2){
+    showMessage("No route stops are available.");
+    return;
+  }
+
+  testMode = true;
+  nextStopIndex = 1;
+  movementProgress = 0;
+  currentPopupStop = null;
+
+  stopMarkers.forEach((marker,index)=>{
+    const element = marker.getElement();
+    const pin = element?.querySelector(".stop-pin");
+    if(pin) pin.classList.remove("done");
+  });
+
+  busMarker.setLatLng([routeStops[0].lat,routeStops[0].lon]);
+  map.setView([routeStops[0].lat,routeStops[0].lon],15);
+
+  $("busCondition").textContent = "Not reported";
+  $("liveText").textContent = "TEST MODE";
+  $("progress").textContent = "Test restarted";
+
+  closeConditionPopup();
+  clearMessage();
+  updateNextStop();
+}
+
+/* START NATIVE ANDROID BACKGROUND TRACKING */
 function startNativeTracking(){
 
-  if(nativeStarted || !window.AndroidBus ||
-     typeof AndroidBus.startBusTracking !== "function") return;
+  if(nativeStarted) return;
 
-  if(stops.length < 2) return;
+  if(!window.AndroidBus ||
+     typeof AndroidBus.startBusTracking !== "function"){
+    console.log("Native Android bridge not available.");
+    return;
+  }
 
   try{
+
     AndroidBus.startBusTracking(
-      String(trip.tripId),
+      String(trip.tripId || ("VRS_"+Date.now())),
       "BMTC " + (trip.number || "Route"),
-      JSON.stringify(stops)
+      JSON.stringify(routeStops.map(stop=>({
+        name:stop.name,
+        lat:stop.lat,
+        lon:stop.lon
+      })))
     );
 
     nativeStarted = true;
@@ -654,41 +563,52 @@ function startNativeTracking(){
   }
 }
 
-/* ANDROID LOCATION EVENT */
+/* NATIVE GPS UPDATE */
 window.addEventListener("vrsLocationUpdate",event=>{
 
-  if(testMode || !event.detail || !busMarker) return;
+  if(testMode) return;
 
-  const lat = Number(event.detail.lat);
-  const lon = Number(event.detail.lon);
+  const data = event.detail;
+  if(!data) return;
+
+  const lat = Number(data.lat);
+  const lon = Number(data.lon);
 
   if(!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
   busMarker.setLatLng([lat,lon]);
+
   $("liveText").textContent = "GPS CONNECTED";
 });
 
-/* ANDROID STOP EVENT */
+/* NATIVE STOP ARRIVAL */
 window.addEventListener("vrsStopArrived",event=>{
 
-  if(testMode || !event.detail) return;
+  if(testMode) return;
 
-  const index = Number(event.detail.index);
+  const data = event.detail;
+  if(!data) return;
 
-  if(!Number.isInteger(index) || index < 0 || index >= stops.length) return;
+  const index = Number(data.index);
 
-  completeStop(index);
+  if(!Number.isInteger(index) ||
+     index < 0 ||
+     index >= routeStops.length) return;
+
+  markStopCompleted(index);
+  showConditionPopup(index);
 });
 
-/* CONDITION RESPONSE FROM ANDROID */
+/* CONDITION ANSWER FROM ANDROID NOTIFICATION */
 window.addEventListener("vrsConditionReported",event=>{
 
-  if(!event.detail) return;
+  const data = event.detail;
+  if(!data) return;
 
   $("busCondition").textContent =
-    String(event.detail.condition || "Not reported").replaceAll("_"," ");
+    String(data.condition || "Not reported").replaceAll("_"," ");
 
-  closePopup();
+  closeConditionPopup();
 });
 
 /* ANDROID ERROR */
@@ -696,15 +616,19 @@ window.addEventListener("vrsTrackingError",event=>{
   showMessage(event.detail?.message || "Android tracking error.");
 });
 
-/* BROWSER GPS */
+/* BROWSER GPS FOR LIVE MAP */
 function startGPS(){
 
-  if(!navigator.geolocation) return;
+  if(!navigator.geolocation){
+    showMessage("Browser GPS unavailable. Native Android tracking may still work.");
+    return;
+  }
 
-  browserWatch = navigator.geolocation.watchPosition(
+  watchId = navigator.geolocation.watchPosition(
+
     position=>{
 
-      if(testMode || !busMarker) return;
+      if(testMode) return;
 
       const lat = position.coords.latitude;
       const lon = position.coords.longitude;
@@ -715,10 +639,26 @@ function startGPS(){
         "GPS: ±" + Math.round(position.coords.accuracy) + " m";
 
       $("liveText").textContent = "GPS CONNECTED";
+
+      if(!gpsStarted){
+        map.setView([lat,lon],15);
+        gpsStarted = true;
+      }
     },
+
     error=>{
-      console.log("Browser GPS:",error.message);
+
+      console.warn("Browser GPS:",error.message);
+
+      if(error.code === 1){
+        showMessage("Location permission denied. Enable location permission.");
+      }else if(error.code === 2){
+        showMessage("GPS unavailable. Turn on phone location.");
+      }else if(error.code === 3){
+        showMessage("GPS timed out. Native tracking may still continue.");
+      }
     },
+
     {
       enableHighAccuracy:true,
       maximumAge:1000,
@@ -727,19 +667,19 @@ function startGPS(){
   );
 }
 
-/* BACK */
+/* BACK TO HOME - DOES NOT END NATIVE TRIP */
 function backHome(){
   location.href = "home.html";
 }
 
 /* END TRIP */
-function endTrip(){
+function finishTrip(){
 
   if(!confirm("Are you sure you want to end this trip?")) return;
 
-  if(browserWatch !== null){
-    navigator.geolocation.clearWatch(browserWatch);
-    browserWatch = null;
+  if(watchId !== null){
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
   }
 
   if(window.AndroidBus &&
@@ -753,15 +693,26 @@ function endTrip(){
 
   sessionStorage.removeItem("vrsActiveTrip");
 
+  sessionStorage.setItem(
+    "vrsTripEndedAt",
+    String(Date.now())
+  );
+
   location.href = "home.html?tripEnded=1";
 }
 
-/* START */
-if(trip){
-  loadRoute();
+/* CLEAN UP PAGE GPS WATCH */
+window.addEventListener("pagehide",()=>{
+  if(watchId !== null){
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+});
+
+/* INITIALIZE */
+if(renderRoute()){
   startGPS();
-}else{
-  $("liveText").textContent = "NO TRIP";
+  startNativeTracking();
 }
 </script>
 
