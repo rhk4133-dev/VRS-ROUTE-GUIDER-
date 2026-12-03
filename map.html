@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -223,6 +222,14 @@ if(!trip || !Array.isArray(trip.stops) || trip.stops.length < 2){
 }
 
 /* TRIP DETAILS */
+if(!trip.tripId){
+  alert("Trip ID missing. Please start the trip again.");
+  location.replace("home.html");
+  throw new Error("Trip ID unavailable");
+}
+
+const activeTripId = String(trip.tripId);
+
 $("routeNo").textContent = "BMTC " + (trip.number || "ROUTE");
 $("fromName").textContent = trip.start || "—";
 $("toName").textContent = trip.end || "—";
@@ -254,6 +261,7 @@ let nextStopIndex = 1;
 let movementProgress = 0;
 let currentPopupStop = null;
 let testSchedulePending = false;
+let lastFirestoreLocationWrite = 0;
 
 /* STATUS MESSAGE */
 function showMessage(message){
@@ -350,6 +358,38 @@ function updateNextStop(){
     "Stop " + nextStopIndex + " of " + (routeStops.length-1);
 }
 
+/* FIRESTORE LOCATION UPDATE */
+async function saveLocationToFirestore(lat,lon,accuracy){
+
+  const now = Date.now();
+
+  if(now-lastFirestoreLocationWrite < 3000) return;
+
+  lastFirestoreLocationWrite = now;
+
+  try{
+
+    if(typeof window.updateTripLocation !== "function"){
+      console.log("Firestore location function is not ready yet.");
+      return;
+    }
+
+    await window.updateTripLocation(
+      activeTripId,
+      lat,
+      lon,
+      accuracy,
+      nextStopIndex
+    );
+
+  }catch(error){
+
+    console.error("Firestore location update failed:",error);
+
+    showMessage("Could not update live location in Firestore. Check internet connection.");
+  }
+}
+
 /* MARK STOP COMPLETED */
 function markStopCompleted(index){
 
@@ -367,6 +407,11 @@ function markStopCompleted(index){
   movementProgress = 0;
 
   updateNextStop();
+
+  if(typeof window.updateTripProgress === "function"){
+    window.updateTripProgress(activeTripId,nextStopIndex)
+      .catch(error=>console.error("Progress update failed:",error));
+  }
 }
 
 /* SHOW CONDITION POPUP */
@@ -409,7 +454,7 @@ function selectCondition(value){
   }
 
   reports.push({
-    tripId:trip.tripId || "",
+    tripId:activeTripId,
     route:"BMTC " + (trip.number || ""),
     stopName:currentPopupStop.name,
     stopIndex:currentPopupStop.index,
@@ -422,8 +467,7 @@ function selectCondition(value){
     JSON.stringify(reports)
   );
 
-  $("busCondition").textContent =
-    value.replaceAll("_"," ");
+  $("busCondition").textContent = value;
 
   currentPopupStop = null;
   closeConditionPopup();
@@ -451,11 +495,8 @@ function moveBus(){
 
   movementProgress = Math.min(1,movementProgress+0.25);
 
-  const lat =
-    from.lat + (to.lat-from.lat)*movementProgress;
-
-  const lon =
-    from.lon + (to.lon-from.lon)*movementProgress;
+  const lat = from.lat + (to.lat-from.lat)*movementProgress;
+  const lon = from.lon + (to.lon-from.lon)*movementProgress;
 
   busMarker.setLatLng([lat,lon]);
   map.panTo([lat,lon]);
@@ -499,17 +540,12 @@ function nextStop(){
 
     AndroidBus.scheduleTestNextStop();
 
-    showMessage(
-      "Next stop scheduled. Press Home now. Arrival in 10 seconds."
-    );
+    showMessage("Next stop scheduled. Press Home now. Arrival in 10 seconds.");
 
   }catch(error){
 
     testSchedulePending = false;
-
-    showMessage(
-      "Could not schedule test stop: " + error.message
-    );
+    showMessage("Could not schedule test stop: " + error.message);
   }
 }
 
@@ -576,7 +612,7 @@ function startNativeTracking(){
   try{
 
     AndroidBus.startBusTracking(
-      String(trip.tripId || ("VRS_"+Date.now())),
+      activeTripId,
       "BMTC " + (trip.number || "Route"),
       JSON.stringify(routeStops.map(stop=>({
         name:stop.name,
@@ -591,13 +627,81 @@ function startNativeTracking(){
   }catch(error){
 
     console.error(error);
-
-    showMessage(
-      "Android tracking could not start: " + error.message
-    );
+    showMessage("Android tracking could not start: " + error.message);
   }
 }
 
+  /* FIRESTORE CONNECTION */
+</script>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getFirestore,
+  doc,
+  updateDoc,
+  serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDSGfbo8Cr50r_7tPIy0O9D9v6_CxIcQiE",
+  authDomain: "github-321ee.firebaseapp.com",
+  projectId: "github-321ee",
+  storageBucket: "github-321ee.firebasestorage.app",
+  messagingSenderId: "38031092291",
+  appId: "1:38031092291:web:80aa166a3e43b593f042f6"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.updateTripLocation = async function(
+  tripId, latitude, longitude, accuracy, currentStopIndex
+){
+
+  await updateDoc(doc(db,"activeTrips",tripId),{
+
+    latitude:latitude,
+    longitude:longitude,
+    accuracy:accuracy ?? null,
+    currentStopIndex:currentStopIndex,
+
+    locationUpdatedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+
+  });
+};
+
+window.updateTripProgress = async function(tripId,index){
+
+  await updateDoc(doc(db,"activeTrips",tripId),{
+
+    currentStopIndex:index,
+    updatedAt:serverTimestamp()
+
+  });
+};
+
+window.markTripEndedInFirestore = async function(tripId){
+
+  await updateDoc(doc(db,"activeTrips",tripId),{
+
+    tripStatus:"ended",
+    endedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+
+  });
+};
+
+window.firestoreReady = true;
+
+console.log("VRS Firestore connected.");
+</script>
+
+<script>
 /* NATIVE GPS UPDATE */
 window.addEventListener("vrsLocationUpdate",event=>{
 
@@ -608,12 +712,24 @@ window.addEventListener("vrsLocationUpdate",event=>{
 
   const lat = Number(data.lat);
   const lon = Number(data.lon);
+  const accuracy = Number(data.accuracy);
 
   if(!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
   busMarker.setLatLng([lat,lon]);
 
   $("liveText").textContent = "GPS CONNECTED";
+
+  if(Number.isFinite(accuracy)){
+    $("accuracy").textContent =
+      "GPS: ±" + Math.round(accuracy) + " m";
+  }
+
+  saveLocationToFirestore(
+    lat,
+    lon,
+    Number.isFinite(accuracy) ? accuracy : null
+  );
 });
 
 /* NATIVE STOP ARRIVAL */
@@ -677,11 +793,12 @@ function startGPS(){
 
       const lat = position.coords.latitude;
       const lon = position.coords.longitude;
+      const accuracy = position.coords.accuracy;
 
       busMarker.setLatLng([lat,lon]);
 
       $("accuracy").textContent =
-        "GPS: ±" + Math.round(position.coords.accuracy) + " m";
+        "GPS: ±" + Math.round(accuracy) + " m";
 
       $("liveText").textContent = "GPS CONNECTED";
 
@@ -689,6 +806,8 @@ function startGPS(){
         map.setView([lat,lon],15);
         gpsStarted = true;
       }
+
+      saveLocationToFirestore(lat,lon,accuracy);
     },
 
     error=>{
@@ -718,9 +837,25 @@ function backHome(){
 }
 
 /* END TRIP */
-function finishTrip(){
+async function finishTrip(){
 
   if(!confirm("Are you sure you want to end this trip?")) return;
+
+  $("liveText").textContent = "ENDING TRIP";
+
+  try{
+
+    await window.markTripEndedInFirestore(activeTripId);
+
+  }catch(error){
+
+    console.error("Trip ending failed:",error);
+
+    alert("Could not end trip in Firestore. Check your internet and try again.");
+
+    $("liveText").textContent = "TRIP ACTIVE";
+    return;
+  }
 
   if(watchId !== null){
     navigator.geolocation.clearWatch(watchId);
@@ -744,23 +879,27 @@ function finishTrip(){
     String(Date.now())
   );
 
-  location.href = "home.html?tripEnded=1";
+  location.replace("home.html");
 }
 
-/* CLEAN UP PAGE GPS WATCH */
-window.addEventListener("pagehide",()=>{
-  if(watchId !== null){
-    navigator.geolocation.clearWatch(watchId);
-    watchId = null;
-  }
-});
+/* EXPOSE BUTTON FUNCTIONS */
+window.moveBus = moveBus;
+window.nextStop = nextStop;
+window.resetTest = resetTest;
+window.backHome = backHome;
+window.finishTrip = finishTrip;
+window.selectCondition = selectCondition;
+window.closeConditionPopup = closeConditionPopup;
 
-/* INITIALIZE */
+/* INITIALIZE MAP */
 if(renderRoute()){
-  startGPS();
+
   startNativeTracking();
+  startGPS();
+
 }
 </script>
 
 </body>
 </html>
+/* CONTINUE IN PART 2 */
