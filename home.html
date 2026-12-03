@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VRS ROUTE GUIDER</title>
+
 <style>
 :root{--blue:#0064e0;--line:#dedfe2;--muted:#656b73;--ink:#101828}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -24,7 +25,6 @@ label{display:block;font-size:14px;color:var(--muted);margin:0 0 8px 8px;font-we
 .list{display:none;position:absolute;left:0;right:0;top:64px;max-height:280px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 28px #0003;z-index:20}
 .list.open{display:block}
 .item{padding:13px 18px;font-size:15px;border-bottom:1px solid #f0f1f4;cursor:pointer}
-.item:active{background:#eef4ff}
 .item small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .none{padding:16px 18px;color:var(--muted);font-size:14px;line-height:1.5}
 #status{text-align:center;font-weight:650;font-size:14px;min-height:24px;margin-top:16px;line-height:1.5}
@@ -53,6 +53,7 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:360px){main{padding-left:14px;padding-right:14px}.routeEndpoints{font-size:15px}}
 </style>
 </head>
+
 <body>
 <header>
   <h1>VRS ROUTE GUIDER</h1>
@@ -124,7 +125,6 @@ function normalizeName(value){
     .replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
 }
 
-/* Load compressed BMTC database */
 async function loadDatabase(){
   try{
     say("Downloading Bengaluru BMTC database...");
@@ -176,7 +176,6 @@ async function loadDatabase(){
   }
 }
 
-/* Bus stop suggestions */
 function closeLists(except){
   [startList,endList].forEach(list=>{
     if(list!==except)list.classList.remove("open");
@@ -298,18 +297,12 @@ function resetRouteSelection(){
   stopsEl.innerHTML="";
 }
 
-/* Header menu */
 document.getElementById("menuBtn").addEventListener("click",event=>{
   event.stopPropagation();
   dropdown.classList.toggle("open");
 });
 document.addEventListener("click",()=>dropdown.classList.remove("open"));
 
-/* PART 2 CONTINUES HERE */
-</script>
-<script>
-
-/* Find routes and combine identical stop sequences */
 function findMatchingRoutes(startStop,endStop){
   const grouped=new Map();
 
@@ -366,7 +359,6 @@ function findMatchingRoutes(startStop,endStop){
   return Array.from(grouped.values());
 }
 
-/* Select up to 3 representative intermediate stops */
 function getHighlightedStops(allStops){
   const middle=allStops.slice(1,-1);
   if(middle.length<=3)return middle;
@@ -380,7 +372,6 @@ function getHighlightedStops(allStops){
   return [...new Set(indexes)].map(i=>middle[i]);
 }
 
-/* Create a clean route card without route numbers */
 function createRouteCard(route){
   const card=document.createElement("section");
   card.className="bmtcRouteCard";
@@ -448,7 +439,6 @@ function createRouteCard(route){
   return card;
 }
 
-/* Select a route */
 function chooseRoute(route,card,button){
   selectedRoute=route;
 
@@ -469,7 +459,6 @@ function chooseRoute(route,card,button){
   say("Route selected. Ready to start trip.","#1fa65a");
 }
 
-/* Search matching routes */
 async function searchRoutes(){
   resetRouteSelection();
 
@@ -548,9 +537,11 @@ async function searchRoutes(){
     say("Route search failed.","#d32f2f");
   }
 }
+</script>
+<script>
+/* Start trip and publish to Firestore */
+async function startTrip(){
 
-/* Start trip immediately - no condition question here */
-function startTrip(){
   if(!DB_READY){
     say("BMTC database is not ready yet.","#d32f2f");
     return;
@@ -566,7 +557,23 @@ function startTrip(){
     return;
   }
 
+  const driverId=sessionStorage.getItem("user");
+
+  if(!driverId){
+    location.replace("index.html");
+    return;
+  }
+
+  startBtn.disabled=true;
+  say("Publishing trip to Firebase...");
+
+  const tripId="VRS_"+Date.now()+"_"+
+    Math.random().toString(36).slice(2,8);
+
   const tripData={
+    tripId:tripId,
+    driverId:driverId,
+
     routeId:selectedRoute.routeId,
     number:selectedRoute.number,
 
@@ -576,47 +583,51 @@ function startTrip(){
     startStopId:selectedStart.id,
     endStopId:selectedEnd.id,
 
-    /* Save every route stop for map and GPS stop detection */
     stops:selectedRoute.stops,
 
-    /* No condition reported at trip start */
     busCondition:"Not reported",
     condition:"Not reported",
 
-    /* Tracking and stop-question progress */
     currentStopIndex:0,
     conditionResponses:{},
+
     startedAt:Date.now(),
     tripStatus:"active"
   };
 
   try{
-    sessionStorage.setItem("vrsActiveTrip",JSON.stringify(tripData));
-  }catch(error){
-    console.error(error);
-    say("Could not save trip. Please try again.","#d32f2f");
-    return;
-  }
 
-  say("Trip started. Opening your route map...","#1fa65a");
-  location.href="map.html";
+    if(typeof window.publishTripToFirestore!=="function"){
+      throw new Error("Firebase connection is not ready. Reload the page.");
+    }
+
+    await window.publishTripToFirestore(tripData);
+
+    sessionStorage.setItem(
+      "vrsActiveTrip",
+      JSON.stringify(tripData)
+    );
+
+    say("Trip published. Opening your route map...","#1fa65a");
+
+    location.href="map.html";
+
+  }catch(error){
+
+    console.error("Trip publishing error:",error);
+
+    say(
+      "Could not publish trip: "+(error.message||"Please try again."),
+      "#d32f2f"
+    );
+
+    startBtn.disabled=false;
+  }
 }
 
-/* End trip */
+/* End trip button */
 function endTrip(){
-  sessionStorage.removeItem("vrsActiveTrip");
-
-  selectedRoute=null;
-  selectedStart=null;
-  selectedEnd=null;
-
-  startLoc.value="";
-  endLoc.value="";
-
-  stopsEl.innerHTML="";
-  startBtn.disabled=true;
-
-  say("Trip ended.");
+  say("Please end the active trip from the route map.","#d32f2f");
 }
 
 /* Logout */
@@ -626,9 +637,57 @@ function logout(){
   location.replace("index.html");
 }
 
+/* Make functions available to HTML buttons */
+window.startTrip=startTrip;
+window.endTrip=endTrip;
+window.logout=logout;
+
 /* Load BMTC database */
 loadDatabase();
-
 </script>
+
+<script type="module">
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDSGfbo8Cr50r_7tPIy0O9D9v6_CxIcQiE",
+  authDomain: "github-321ee.firebaseapp.com",
+  projectId: "github-321ee",
+  storageBucket: "github-321ee.firebasestorage.app",
+  messagingSenderId: "38031092291",
+  appId: "1:38031092291:web:80aa166a3e43b593f042f6"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+
+window.publishTripToFirestore=async function(trip){
+
+  const tripDocument={
+    ...trip,
+
+    latitude:null,
+    longitude:null,
+    accuracy:null,
+
+    updatedAt:serverTimestamp(),
+    createdAt:serverTimestamp()
+  };
+
+  await setDoc(
+    doc(db,"activeTrips",trip.tripId),
+    tripDocument
+  );
+};
+</script>
+
 </body>
 </html>
