@@ -205,11 +205,13 @@ if(!sessionStorage.getItem("user")){
   location.replace("index.html");
 }
 
-/* READ SELECTED TRIP FROM HOME.HTML */
+/* READ SELECTED TRIP */
 let trip = null;
 
 try{
-  trip = JSON.parse(sessionStorage.getItem("vrsActiveTrip") || "null");
+  trip = JSON.parse(
+    sessionStorage.getItem("vrsActiveTrip") || "null"
+  );
 }catch(error){
   console.error(error);
 }
@@ -217,6 +219,7 @@ try{
 if(!trip || !Array.isArray(trip.stops) || trip.stops.length < 2){
   alert("No selected route found. Please select a route again.");
   location.replace("home.html");
+  throw new Error("Selected trip unavailable");
 }
 
 /* TRIP DETAILS */
@@ -224,11 +227,7 @@ $("routeNo").textContent = "BMTC " + (trip.number || "ROUTE");
 $("fromName").textContent = trip.start || "—";
 $("toName").textContent = trip.end || "—";
 
-/*
-  IMPORTANT:
-  home.html already saves all route stops with coordinates.
-  We use those stops directly. No second dataset download.
-*/
+/* ROUTE STOPS */
 let routeStops = trip.stops.map(stop => ({
   id: String(stop.id ?? ""),
   name: String(stop.name || "Bus stop"),
@@ -254,6 +253,7 @@ let testMode = false;
 let nextStopIndex = 1;
 let movementProgress = 0;
 let currentPopupStop = null;
+let testSchedulePending = false;
 
 /* STATUS MESSAGE */
 function showMessage(message){
@@ -289,23 +289,6 @@ const busMarker = L.marker([12.9716,77.5946],{
   icon:busIcon,
   zIndexOffset:1000
 }).addTo(map);
-
-/* DISTANCE */
-function distance(a,b){
-  const R = 6371000;
-  const rad = x => x * Math.PI / 180;
-
-  const dLat = rad(b[0]-a[0]);
-  const dLon = rad(b[1]-a[1]);
-
-  const x =
-    Math.sin(dLat/2)**2 +
-    Math.cos(rad(a[0])) *
-    Math.cos(rad(b[0])) *
-    Math.sin(dLon/2)**2;
-
-  return 2 * R * Math.asin(Math.sqrt(x));
-}
 
 /* DRAW SELECTED ROUTE */
 function renderRoute(){
@@ -362,6 +345,7 @@ function updateNextStop(){
   }
 
   $("nextStop").textContent = routeStops[nextStopIndex].name;
+
   $("progress").textContent =
     "Stop " + nextStopIndex + " of " + (routeStops.length-1);
 }
@@ -372,6 +356,7 @@ function markStopCompleted(index){
   if(index < 0 || index >= routeStops.length) return;
 
   const marker = stopMarkers[index];
+
   if(marker){
     const element = marker.getElement();
     const pin = element?.querySelector(".stop-pin");
@@ -416,7 +401,9 @@ function selectCondition(value){
     reports = JSON.parse(
       sessionStorage.getItem("vrsConditionReports") || "[]"
     );
+
     if(!Array.isArray(reports)) reports = [];
+
   }catch(error){
     reports = [];
   }
@@ -435,7 +422,8 @@ function selectCondition(value){
     JSON.stringify(reports)
   );
 
-  $("busCondition").textContent = value.replaceAll("_"," ");
+  $("busCondition").textContent =
+    value.replaceAll("_"," ");
 
   currentPopupStop = null;
   closeConditionPopup();
@@ -463,8 +451,11 @@ function moveBus(){
 
   movementProgress = Math.min(1,movementProgress+0.25);
 
-  const lat = from.lat + (to.lat-from.lat)*movementProgress;
-  const lon = from.lon + (to.lon-from.lon)*movementProgress;
+  const lat =
+    from.lat + (to.lat-from.lat)*movementProgress;
+
+  const lon =
+    from.lon + (to.lon-from.lon)*movementProgress;
 
   busMarker.setLatLng([lat,lon]);
   map.panTo([lat,lon]);
@@ -473,7 +464,7 @@ function moveBus(){
     "Test movement: " + Math.round(movementProgress*100) + "%";
 }
 
-/* DEVELOPER TEST: NEXT STOP */
+/* DEVELOPER TEST: NATIVE 10-SECOND SCHEDULER */
 function nextStop(){
 
   if(routeStops.length < 2){
@@ -486,18 +477,40 @@ function nextStop(){
     return;
   }
 
+  if(testSchedulePending){
+    showMessage("A stop arrival is already scheduled. Please wait.");
+    return;
+  }
+
+  if(!window.AndroidBus ||
+     typeof AndroidBus.scheduleTestNextStop !== "function"){
+    showMessage("Android test scheduler is not connected.");
+    return;
+  }
+
   clearMessage();
+
   testMode = true;
+  testSchedulePending = true;
+
   $("liveText").textContent = "TEST MODE";
 
-  const index = nextStopIndex;
-  const stop = routeStops[index];
+  try{
 
-  busMarker.setLatLng([stop.lat,stop.lon]);
-  map.panTo([stop.lat,stop.lon]);
+    AndroidBus.scheduleTestNextStop();
 
-  markStopCompleted(index);
-  showConditionPopup(index);
+    showMessage(
+      "Next stop scheduled. Press Home now. Arrival in 10 seconds."
+    );
+
+  }catch(error){
+
+    testSchedulePending = false;
+
+    showMessage(
+      "Could not schedule test stop: " + error.message
+    );
+  }
 }
 
 /* DEVELOPER TEST: RESET */
@@ -509,18 +522,36 @@ function resetTest(){
   }
 
   testMode = true;
+  testSchedulePending = false;
   nextStopIndex = 1;
   movementProgress = 0;
   currentPopupStop = null;
 
-  stopMarkers.forEach((marker,index)=>{
+  if(window.AndroidBus &&
+     typeof AndroidBus.resetTestTracking === "function"){
+
+    try{
+      AndroidBus.resetTestTracking();
+    }catch(error){
+      console.error(error);
+    }
+  }
+
+  stopMarkers.forEach(marker=>{
     const element = marker.getElement();
     const pin = element?.querySelector(".stop-pin");
     if(pin) pin.classList.remove("done");
   });
 
-  busMarker.setLatLng([routeStops[0].lat,routeStops[0].lon]);
-  map.setView([routeStops[0].lat,routeStops[0].lon],15);
+  busMarker.setLatLng([
+    routeStops[0].lat,
+    routeStops[0].lon
+  ]);
+
+  map.setView([
+    routeStops[0].lat,
+    routeStops[0].lon
+  ],15);
 
   $("busCondition").textContent = "Not reported";
   $("liveText").textContent = "TEST MODE";
@@ -558,8 +589,12 @@ function startNativeTracking(){
     $("liveText").textContent = "TRACKING ACTIVE";
 
   }catch(error){
+
     console.error(error);
-    showMessage("Android tracking could not start: " + error.message);
+
+    showMessage(
+      "Android tracking could not start: " + error.message
+    );
   }
 }
 
@@ -584,8 +619,6 @@ window.addEventListener("vrsLocationUpdate",event=>{
 /* NATIVE STOP ARRIVAL */
 window.addEventListener("vrsStopArrived",event=>{
 
-  if(testMode) return;
-
   const data = event.detail;
   if(!data) return;
 
@@ -594,6 +627,13 @@ window.addEventListener("vrsStopArrived",event=>{
   if(!Number.isInteger(index) ||
      index < 0 ||
      index >= routeStops.length) return;
+
+  const stop = routeStops[index];
+
+  busMarker.setLatLng([stop.lat,stop.lon]);
+  map.panTo([stop.lat,stop.lon]);
+
+  testSchedulePending = false;
 
   markStopCompleted(index);
   showConditionPopup(index);
@@ -606,21 +646,26 @@ window.addEventListener("vrsConditionReported",event=>{
   if(!data) return;
 
   $("busCondition").textContent =
-    String(data.condition || "Not reported").replaceAll("_"," ");
+    String(data.condition || "Not reported")
+      .replaceAll("_"," ");
 
   closeConditionPopup();
 });
 
 /* ANDROID ERROR */
 window.addEventListener("vrsTrackingError",event=>{
-  showMessage(event.detail?.message || "Android tracking error.");
+  showMessage(
+    event.detail?.message || "Android tracking error."
+  );
 });
 
 /* BROWSER GPS FOR LIVE MAP */
 function startGPS(){
 
   if(!navigator.geolocation){
-    showMessage("Browser GPS unavailable. Native Android tracking may still work.");
+    showMessage(
+      "Browser GPS unavailable. Native Android tracking may still work."
+    );
     return;
   }
 
@@ -667,7 +712,7 @@ function startGPS(){
   );
 }
 
-/* BACK TO HOME - DOES NOT END NATIVE TRIP */
+/* BACK TO HOME */
 function backHome(){
   location.href = "home.html";
 }
@@ -684,6 +729,7 @@ function finishTrip(){
 
   if(window.AndroidBus &&
      typeof AndroidBus.stopBusTracking === "function"){
+
     try{
       AndroidBus.stopBusTracking();
     }catch(error){
