@@ -99,6 +99,40 @@ header{
   background:#fff;color:#667085;font-weight:750
 }
 
+/* TEST MODE */
+.test-panel{
+  margin-top:12px;
+  padding:11px;
+  border:1px dashed #0866df;
+  background:#f4f8ff;
+  border-radius:13px;
+}
+.test-title{
+  font-size:11px;
+  font-weight:850;
+  color:#0866df;
+  margin-bottom:9px;
+}
+.test-buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.test-btn{
+  height:42px;
+  border:0;
+  border-radius:10px;
+  background:#0866df;
+  color:white;
+  font-weight:800;
+  font-size:12px;
+}
+.test-btn.reset{
+  grid-column:1/-1;
+  background:#e8edf5;
+  color:#263449;
+}
+
 @media(min-width:700px){
   .panel{width:440px;max-height:58%;position:absolute;left:18px;bottom:18px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #10213a24}
   header{height:64px}
@@ -152,6 +186,16 @@ header{
     Allow location permission and enable your phone's GPS.
   </div>
 
+  <!-- TEST MODE BUTTONS -->
+  <div class="test-panel">
+    <div class="test-title">DEVELOPER TEST MODE</div>
+    <div class="test-buttons">
+      <button class="test-btn" onclick="moveTestBus()">MOVE BUS</button>
+      <button class="test-btn" onclick="nextTestStop()">NEXT STOP</button>
+      <button class="test-btn reset" onclick="resetTest()">RESET TEST</button>
+    </div>
+  </div>
+
   <div class="actions">
     <button class="btn back" onclick="backHome()">BACK</button>
     <button class="btn end" onclick="finishTrip()">END TRIP</button>
@@ -171,22 +215,12 @@ header{
     <p id="conditionStopText">Bus reached a stop. Select the current condition.</p>
 
     <div class="condition-options">
-      <button class="condition-choice" onclick="selectCondition('EMPTY')">
-        EMPTY
-      </button>
-
-      <button class="condition-choice" onclick="selectCondition('STANDING')">
-        STANDING
-      </button>
-
-      <button class="condition-choice" onclick="selectCondition('FULL')">
-        FULL
-      </button>
+      <button class="condition-choice" onclick="selectCondition('EMPTY')">EMPTY</button>
+      <button class="condition-choice" onclick="selectCondition('STANDING')">STANDING</button>
+      <button class="condition-choice" onclick="selectCondition('FULL')">FULL</button>
     </div>
 
-    <button class="condition-later" onclick="closeConditionPopup()">
-      Not now
-    </button>
+    <button class="condition-later" onclick="closeConditionPopup()">Not now</button>
   </div>
 </div>
 
@@ -211,6 +245,7 @@ try{
 if(!trip || !Array.isArray(trip.stops) || trip.stops.length<2){
   alert("No selected trip found. Please select a route and press START TRIP.");
   location.replace("home.html");
+  throw new Error("No selected trip");
 }
 
 const $=id=>document.getElementById(id);
@@ -261,6 +296,11 @@ let nativeStarted=false;
 let currentPopupStop=null;
 let nextStopDisplay=0;
 let lastCondition="Not reported";
+
+/* TEST MODE STATE */
+let testMode=false;
+let testStopIndex=0;
+let testProgress=0;
 
 /* DISTANCE CALCULATION */
 function distance(a,b){
@@ -459,7 +499,6 @@ async function loadCoordinates(){
 
     console.error(error);
 
-    // Use coordinates already present in the selected trip.
     renderRoute();
 
     if(routeStops.length>=2){
@@ -473,6 +512,8 @@ async function loadCoordinates(){
 
 /* BROWSER GPS FOR LIVE MAP WHEN PAGE IS OPEN */
 function updateGPS(position){
+
+  if(testMode)return;
 
   const lat=position.coords.latitude;
   const lon=position.coords.longitude;
@@ -508,6 +549,8 @@ function startGPS(){
 
     error=>{
 
+      if(testMode)return;
+
       let message="Unable to get browser GPS. Check phone location settings.";
 
       if(error.code===1){
@@ -536,6 +579,8 @@ function startGPS(){
 /* ANDROID GPS UPDATE EVENT */
 window.addEventListener("vrsLocationUpdate",event=>{
 
+  if(testMode)return;
+
   const data=event.detail;
   if(!data)return;
 
@@ -556,6 +601,8 @@ window.addEventListener("vrsLocationUpdate",event=>{
 /* ANDROID STOP ARRIVAL EVENT */
 window.addEventListener("vrsStopArrived",event=>{
 
+  if(testMode)return;
+
   const data=event.detail;
   if(!data)return;
 
@@ -575,6 +622,8 @@ window.addEventListener("vrsStopArrived",event=>{
 
 /* ANDROID NOTIFICATION CONDITION RESPONSE */
 window.addEventListener("vrsConditionReported",event=>{
+
+  if(testMode)return;
 
   const data=event.detail;
   if(!data)return;
@@ -613,7 +662,6 @@ function selectCondition(value){
     time:Date.now()
   };
 
-  // Temporary local report storage.
   const reports=JSON.parse(
     sessionStorage.getItem("vrsConditionReports")||"[]"
   );
@@ -636,8 +684,119 @@ function selectCondition(value){
 
 /* TRACKING ERROR FROM ANDROID */
 window.addEventListener("vrsTrackingError",event=>{
+  if(testMode)return;
   showError(event.detail?.message||"Android tracking error.");
 });
+
+/* TEST MODE */
+function enableTestMode(){
+  testMode=true;
+  $("liveText").textContent="TEST MODE";
+  $("permission").style.display="none";
+}
+
+function moveTestBus(){
+
+  if(routeStops.length<2){
+    alert("Route stops are not loaded yet.");
+    return;
+  }
+
+  enableTestMode();
+
+  if(testStopIndex>=routeStops.length-1){
+    alert("Destination reached. Reset the test.");
+    return;
+  }
+
+  const from=routeStops[testStopIndex];
+  const to=routeStops[testStopIndex+1];
+
+  testProgress=Math.min(1,testProgress+0.25);
+
+  const lat=from.lat+(to.lat-from.lat)*testProgress;
+  const lon=from.lon+(to.lon-from.lon)*testProgress;
+
+  busMarker.setLatLng([lat,lon]);
+  map.panTo([lat,lon],{animate:true,duration:0.4});
+
+  $("progress").textContent=
+    "Test movement: "+Math.round(testProgress*100)+"%";
+
+  $("accuracy").textContent="GPS: TEST";
+}
+
+function nextTestStop(){
+
+  if(routeStops.length<2){
+    alert("Route stops are not loaded yet.");
+    return;
+  }
+
+  enableTestMode();
+
+  if(testStopIndex>=routeStops.length-1){
+    alert("Destination reached. Reset the test.");
+    return;
+  }
+
+  testStopIndex++;
+  testProgress=0;
+
+  const stop=routeStops[testStopIndex];
+
+  busMarker.setLatLng([stop.lat,stop.lon]);
+  map.panTo([stop.lat,stop.lon],{animate:true});
+
+  markStopCompleted(testStopIndex);
+
+  currentPopupStop={
+    name:stop.name,
+    index:testStopIndex
+  };
+
+  showConditionPopup(stop.name);
+}
+
+function resetTest(){
+
+  if(routeStops.length<2){
+    alert("Route stops are not loaded yet.");
+    return;
+  }
+
+  enableTestMode();
+
+  testStopIndex=0;
+  testProgress=0;
+  currentPopupStop=null;
+  lastCondition="Not reported";
+
+  stopMarkers.forEach(marker=>{
+    const el=marker.getElement();
+    if(el){
+      const pin=el.querySelector(".stop-pin");
+      if(pin)pin.classList.remove("done");
+    }
+  });
+
+  busMarker.setLatLng([
+    routeStops[0].lat,
+    routeStops[0].lon
+  ]);
+
+  map.setView([
+    routeStops[0].lat,
+    routeStops[0].lon
+  ],15);
+
+  $("busCondition").textContent="Not reported";
+  $("progress").textContent="Test restarted";
+  $("accuracy").textContent="GPS: TEST";
+
+  updateNextStop(1);
+  closeConditionPopup();
+}
 
 /* BACK TO HOME - TRIP CONTINUES */
 function backHome(){
@@ -655,36 +814,4 @@ function finishTrip(){
   }
 
   if(window.AndroidBus &&
-     typeof AndroidBus.stopBusTracking==="function"){
-    try{
-      AndroidBus.stopBusTracking();
-    }catch(e){
-      console.error(e);
-    }
-  }
-
-  sessionStorage.removeItem("vrsActiveTrip");
-
-  sessionStorage.setItem(
-    "vrsTripEndedAt",
-    String(Date.now())
-  );
-
-  location.href="home.html?tripEnded=1";
-}
-
-/* CLEAN UP BROWSER GPS WHEN PAGE CLOSES */
-window.addEventListener("pagehide",()=>{
-  if(watchId!==null){
-    navigator.geolocation.clearWatch(watchId);
-    watchId=null;
-  }
-});
-
-/* START */
-loadCoordinates();
-startGPS();
-
-</script>
-</body>
-</html>
+     typeof AndroidBus.stopBusTracking==="f
