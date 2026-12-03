@@ -76,6 +76,29 @@ header{
 .stop-pin{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #0866df;box-shadow:0 1px 4px #0005}
 .stop-pin.done{background:#159957;border-color:#fff;box-shadow:0 0 0 2px #159957}
 
+.condition-overlay{
+  display:none;position:fixed;inset:0;z-index:2000;
+  background:#10182888;align-items:center;justify-content:center;
+  padding:22px
+}
+.condition-card{
+  width:100%;max-width:390px;background:#fff;border-radius:20px;
+  padding:23px 19px;box-shadow:0 15px 45px #0003
+}
+.condition-card h2{font-size:20px;margin:0 0 7px}
+.condition-card p{font-size:13px;color:#667085;margin:0 0 19px}
+.condition-options{display:grid;gap:10px}
+.condition-choice{
+  width:100%;height:53px;border:1px solid #dce4ef;
+  border-radius:12px;background:#f7f9fc;color:#172b48;
+  font-size:15px;font-weight:800
+}
+.condition-choice:active{background:#e5efff;border-color:var(--blue)}
+.condition-later{
+  width:100%;height:43px;margin-top:12px;border:0;
+  background:#fff;color:#667085;font-weight:750
+}
+
 @media(min-width:700px){
   .panel{width:440px;max-height:58%;position:absolute;left:18px;bottom:18px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #10213a24}
   header{height:64px}
@@ -117,7 +140,7 @@ header{
 
   <div class="condition">
     <small>BUS CONDITION</small>
-    <strong id="busCondition">Not selected</strong>
+    <strong id="busCondition">Not reported</strong>
   </div>
 
   <div class="next">
@@ -126,7 +149,7 @@ header{
   </div>
 
   <div id="permission">
-    Allow location permission in Chrome and enable your phone's GPS.
+    Allow location permission and enable your phone's GPS.
   </div>
 
   <div class="actions">
@@ -135,11 +158,37 @@ header{
   </div>
 
   <div class="notice">
-    The bus marker follows the driver's phone GPS location.
-    Keep this page open and location enabled during the trip.
+    Native Android GPS tracking supports background trip tracking.
+    Keep location enabled during the trip.
   </div>
 
 </section>
+
+<!-- BUS CONDITION POPUP -->
+<div class="condition-overlay" id="conditionOverlay">
+  <div class="condition-card">
+    <h2>Bus condition</h2>
+    <p id="conditionStopText">Bus reached a stop. Select the current condition.</p>
+
+    <div class="condition-options">
+      <button class="condition-choice" onclick="selectCondition('EMPTY')">
+        EMPTY
+      </button>
+
+      <button class="condition-choice" onclick="selectCondition('STANDING')">
+        STANDING
+      </button>
+
+      <button class="condition-choice" onclick="selectCondition('FULL')">
+        FULL
+      </button>
+    </div>
+
+    <button class="condition-later" onclick="closeConditionPopup()">
+      Not now
+    </button>
+  </div>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -171,9 +220,13 @@ $("routeNo").textContent="BMTC "+(trip.number||"Route");
 $("fromName").textContent=trip.start||trip.stops[0].name||"—";
 $("toName").textContent=trip.end||trip.stops[trip.stops.length-1].name||"—";
 
-/* BUS CONDITION */
-const condition=trip.busCondition||trip.condition||"Not selected";
-$("busCondition").textContent=condition;
+$("busCondition").textContent="Not reported";
+
+/* CREATE TRIP ID */
+if(!trip.tripId){
+  trip.tripId="VRS_"+(sessionStorage.getItem("user")||"driver")+"_"+Date.now();
+  sessionStorage.setItem("vrsActiveTrip",JSON.stringify(trip));
+}
 
 /* MAP */
 const map=L.map("map",{zoomControl:false}).setView([12.9716,77.5946],12);
@@ -200,9 +253,14 @@ const busMarker=L.marker([12.9716,77.5946],{
 
 let watchId=null;
 let coords=[];
+let routeStops=[];
 let stopMarkers=[];
 let gpsStarted=false;
 let routeLine=null;
+let nativeStarted=false;
+let currentPopupStop=null;
+let nextStopDisplay=0;
+let lastCondition="Not reported";
 
 /* DISTANCE CALCULATION */
 function distance(a,b){
@@ -228,57 +286,60 @@ function showError(message){
   $("permission").textContent=message;
 }
 
-/* FIND NEXT STOP */
-function setNextStop(pos){
+/* UPDATE NEXT STOP DISPLAY */
+function updateNextStop(index){
+  if(!routeStops.length)return;
 
-  if(coords.length===0)return;
+  nextStopDisplay=Math.max(0,Math.min(index,routeStops.length));
 
-  let nearest=-1;
-  let nearestDistance=Infinity;
-
-  for(let i=0;i<coords.length;i++){
-    const d=distance(pos,coords[i]);
-
-    if(d<nearestDistance){
-      nearestDistance=d;
-      nearest=i;
-    }
+  if(nextStopDisplay>=routeStops.length){
+    $("nextStop").textContent="Destination reached";
+    return;
   }
 
-  if(nearest<0)return;
+  $("nextStop").textContent=routeStops[nextStopDisplay].name;
+}
 
-  let next=nearest;
-
-  if(nearestDistance<100 && nearest<coords.length-1){
-    next=nearest+1;
+/* MARK STOP COMPLETED */
+function markStopCompleted(index){
+  if(stopMarkers[index]){
+    const el=stopMarkers[index].getElement();
+    if(el)el.classList.add("done");
   }
 
-  $("nextStop").textContent=trip.stops[next].name||"Next stop";
-
-  const completed=nearestDistance<100?nearest:Math.max(0,nearest-1);
-
-  for(let i=0;i<=completed;i++){
-    if(stopMarkers[i]){
-      const el=stopMarkers[i].getElement();
-      if(el)el.classList.add("done");
-    }
-  }
+  updateNextStop(index+1);
 
   $("progress").textContent=
-    "Stop "+Math.min(completed+1,coords.length)+" of "+coords.length;
+    "Stop "+Math.min(index+1,routeStops.length)+" of "+routeStops.length;
 }
 
 /* DRAW ROUTE AND STOPS */
 function renderRoute(){
 
-  const valid=trip.stops.filter(s=>
+  routeStops=trip.stops.filter(s=>
     Number.isFinite(Number(s.lat)) &&
     Number.isFinite(Number(s.lon)) &&
     Number(s.lat)!==0 &&
-    Number(s.lon)!==0
-  );
+    Number(s.lon)!==0 &&
+    Number(s.lat)>=-90 &&
+    Number(s.lat)<=90 &&
+    Number(s.lon)>=-180 &&
+    Number(s.lon)<=180
+  ).map(s=>({
+    ...s,
+    lat:Number(s.lat),
+    lon:Number(s.lon),
+    name:s.name||"Bus stop"
+  }));
 
-  coords=valid.map(s=>[Number(s.lat),Number(s.lon)]);
+  trip.stops=routeStops;
+  coords=routeStops.map(s=>[s.lat,s.lon]);
+
+  stopMarkers=[];
+
+  if(routeLine){
+    map.removeLayer(routeLine);
+  }
 
   if(coords.length>=2){
 
@@ -290,13 +351,10 @@ function renderRoute(){
       lineJoin:"round"
     }).addTo(map);
 
-    trip.stops.forEach((s,i)=>{
-
-      if(!Number.isFinite(Number(s.lat)) ||
-         !Number.isFinite(Number(s.lon)))return;
+    routeStops.forEach((s,i)=>{
 
       const marker=L.marker(
-        [Number(s.lat),Number(s.lon)],
+        [s.lat,s.lon],
         {
           icon:L.divIcon({
             className:"",
@@ -312,10 +370,52 @@ function renderRoute(){
     });
 
     map.fitBounds(routeLine.getBounds(),{padding:[35,35]});
+    updateNextStop(0);
 
   }else{
-    map.setView([12.9716,77.5946],12);
     $("nextStop").textContent="Route coordinates unavailable";
+    showError("The selected route has insufficient stop coordinates.");
+  }
+
+  sessionStorage.setItem("vrsActiveTrip",JSON.stringify(trip));
+}
+
+/* START NATIVE ANDROID TRACKING */
+function startNativeTracking(){
+
+  if(nativeStarted)return;
+
+  if(!window.AndroidBus ||
+     typeof AndroidBus.startBusTracking!=="function"){
+    console.warn("Native Android bridge not available.");
+    return;
+  }
+
+  if(routeStops.length<2){
+    showError("Cannot start native tracking: route stop coordinates are missing.");
+    return;
+  }
+
+  const stopsForAndroid=routeStops.map(s=>({
+    name:s.name,
+    lat:s.lat,
+    lon:s.lon
+  }));
+
+  try{
+
+    AndroidBus.startBusTracking(
+      String(trip.tripId),
+      "BMTC "+(trip.number||"Route"),
+      JSON.stringify(stopsForAndroid)
+    );
+
+    nativeStarted=true;
+    $("liveText").textContent="TRACKING ACTIVE";
+
+  }catch(error){
+    console.error(error);
+    showError("Could not start Android background tracking.");
   }
 }
 
@@ -342,31 +442,36 @@ async function loadCoordinates(){
 
     const byId=new Map(
       db.stops.map(s=>[
-        s[0],
+        String(s[0]),
         {lat:Number(s[2]),lon:Number(s[3])}
       ])
     );
 
     trip.stops=trip.stops.map(s=>({
       ...s,
-      ...(byId.get(s.id)||{})
+      ...(byId.get(String(s.id))||{})
     }));
 
-    sessionStorage.setItem("vrsActiveTrip",JSON.stringify(trip));
-
     renderRoute();
+    startNativeTracking();
 
   }catch(error){
 
     console.error(error);
 
-    $("nextStop").textContent="Could not load stop coordinates";
+    // Use coordinates already present in the selected trip.
+    renderRoute();
 
-    showError(error.message);
+    if(routeStops.length>=2){
+      startNativeTracking();
+    }else{
+      $("nextStop").textContent="Could not load stop coordinates";
+      showError(error.message);
+    }
   }
 }
 
-/* LIVE GPS TRACKING */
+/* BROWSER GPS FOR LIVE MAP WHEN PAGE IS OPEN */
 function updateGPS(position){
 
   const lat=position.coords.latitude;
@@ -381,8 +486,6 @@ function updateGPS(position){
   $("liveText").textContent="GPS CONNECTED";
   $("permission").style.display="none";
 
-  setNextStop(pos);
-
   if(!gpsStarted){
     map.setView(pos,15);
     gpsStarted=true;
@@ -391,11 +494,11 @@ function updateGPS(position){
   }
 }
 
-/* START GPS */
+/* START BROWSER GPS */
 function startGPS(){
 
   if(!navigator.geolocation){
-    showError("This browser does not support GPS.");
+    showError("Browser GPS unavailable. Native Android tracking may still work.");
     return;
   }
 
@@ -405,19 +508,18 @@ function startGPS(){
 
     error=>{
 
-      let message=
-        "Unable to get GPS. Enable phone location and allow browser permission.";
+      let message="Unable to get browser GPS. Check phone location settings.";
 
       if(error.code===1){
-        message="Location permission denied. Allow location access in Chrome settings.";
+        message="Browser location permission denied. Check Android app permissions.";
       }
 
       if(error.code===2){
-        message="GPS unavailable. Turn on phone location and try again.";
+        message="GPS unavailable. Turn on phone location.";
       }
 
       if(error.code===3){
-        message="GPS request timed out. Waiting for another update…";
+        message="Browser GPS timed out. Native tracking may still continue.";
       }
 
       showError(message);
@@ -431,7 +533,113 @@ function startGPS(){
   );
 }
 
-/* BACK TO HOME */
+/* ANDROID GPS UPDATE EVENT */
+window.addEventListener("vrsLocationUpdate",event=>{
+
+  const data=event.detail;
+  if(!data)return;
+
+  const pos=[Number(data.lat),Number(data.lon)];
+
+  if(!Number.isFinite(pos[0]) || !Number.isFinite(pos[1]))return;
+
+  busMarker.setLatLng(pos);
+
+  if(!gpsStarted){
+    map.setView(pos,15);
+    gpsStarted=true;
+  }
+
+  $("liveText").textContent="GPS CONNECTED";
+});
+
+/* ANDROID STOP ARRIVAL EVENT */
+window.addEventListener("vrsStopArrived",event=>{
+
+  const data=event.detail;
+  if(!data)return;
+
+  const index=Number(data.index);
+
+  if(!Number.isInteger(index) || index<0)return;
+
+  markStopCompleted(index);
+
+  currentPopupStop={
+    name:data.name||"Bus stop",
+    index:index
+  };
+
+  showConditionPopup(currentPopupStop.name);
+});
+
+/* ANDROID NOTIFICATION CONDITION RESPONSE */
+window.addEventListener("vrsConditionReported",event=>{
+
+  const data=event.detail;
+  if(!data)return;
+
+  lastCondition=data.condition||"Not reported";
+
+  $("busCondition").textContent=lastCondition.replaceAll("_"," ");
+
+  closeConditionPopup();
+});
+
+/* SHOW IN-APP CONDITION POPUP */
+function showConditionPopup(stopName){
+
+  $("conditionStopText").textContent=
+    "Bus reached "+stopName+". Select the current bus condition.";
+
+  $("conditionOverlay").style.display="flex";
+}
+
+function closeConditionPopup(){
+  $("conditionOverlay").style.display="none";
+}
+
+/* DRIVER SELECTS CONDITION IN APP */
+function selectCondition(value){
+
+  if(!currentPopupStop)return;
+
+  const report={
+    tripId:trip.tripId,
+    route:"BMTC "+(trip.number||"Route"),
+    stopName:currentPopupStop.name,
+    stopIndex:currentPopupStop.index,
+    condition:value,
+    time:Date.now()
+  };
+
+  // Temporary local report storage.
+  const reports=JSON.parse(
+    sessionStorage.getItem("vrsConditionReports")||"[]"
+  );
+
+  reports.push(report);
+
+  sessionStorage.setItem(
+    "vrsConditionReports",
+    JSON.stringify(reports)
+  );
+
+  lastCondition=value;
+
+  $("busCondition").textContent=value.replaceAll("_"," ");
+
+  closeConditionPopup();
+
+  currentPopupStop=null;
+}
+
+/* TRACKING ERROR FROM ANDROID */
+window.addEventListener("vrsTrackingError",event=>{
+  showError(event.detail?.message||"Android tracking error.");
+});
+
+/* BACK TO HOME - TRIP CONTINUES */
 function backHome(){
   location.href="home.html";
 }
@@ -439,8 +647,20 @@ function backHome(){
 /* END TRIP */
 function finishTrip(){
 
+  if(!confirm("Are you sure you want to end this trip?"))return;
+
   if(watchId!==null){
     navigator.geolocation.clearWatch(watchId);
+    watchId=null;
+  }
+
+  if(window.AndroidBus &&
+     typeof AndroidBus.stopBusTracking==="function"){
+    try{
+      AndroidBus.stopBusTracking();
+    }catch(e){
+      console.error(e);
+    }
   }
 
   sessionStorage.removeItem("vrsActiveTrip");
@@ -453,10 +673,11 @@ function finishTrip(){
   location.href="home.html?tripEnded=1";
 }
 
-/* STOP GPS WHEN PAGE CLOSES */
+/* CLEAN UP BROWSER GPS WHEN PAGE CLOSES */
 window.addEventListener("pagehide",()=>{
   if(watchId!==null){
     navigator.geolocation.clearWatch(watchId);
+    watchId=null;
   }
 });
 
