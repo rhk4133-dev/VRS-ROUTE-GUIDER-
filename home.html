@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,376 +19,166 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{
-  display:flex;
-  flex-direction:column;
-  background:#f5f8fc;
-  color:var(--ink);
+  display:flex;flex-direction:column;
+  background:#f5f8fc;color:var(--ink);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
-
-/* HEADER */
 header{
-  min-height:66px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 19px;
-  background:#fff;
-  border-bottom:1px solid var(--line);
-  position:relative;
-  z-index:25;
+  min-height:66px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 19px;
+  background:#fff;border-bottom:1px solid var(--line);
+  position:relative;z-index:25;
 }
 header h1{
-  margin:0;
-  font-size:20px;
-  font-weight:850;
-  letter-spacing:1px;
-  color:#152238;
+  margin:0;font-size:20px;font-weight:850;
+  letter-spacing:1px;color:#152238;
 }
 .menuBtn{
-  width:42px;
-  height:42px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border:0;
-  border-radius:13px;
-  background:var(--blue-light);
+  width:42px;height:42px;display:flex;
+  align-items:center;justify-content:center;
+  border:0;border-radius:13px;background:var(--blue-light);
   cursor:pointer;
 }
 .dropdown{
-  display:none;
-  position:absolute;
-  right:16px;
-  top:58px;
-  min-width:155px;
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:13px;
-  box-shadow:0 8px 24px #17203320;
-  overflow:hidden;
-  z-index:30;
+  display:none;position:absolute;right:16px;top:58px;
+  min-width:155px;background:#fff;
+  border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 8px 24px #17203320;overflow:hidden;z-index:30;
 }
 .dropdown.open{display:block}
 .dropdown button{
-  width:100%;
-  padding:14px 17px;
-  border:0;
-  background:#fff;
-  text-align:left;
-  font-size:14px;
-  font-weight:650;
-  color:var(--ink);
+  width:100%;padding:14px 17px;border:0;
+  background:#fff;text-align:left;font-size:14px;
+  font-weight:650;color:var(--ink);
 }
-
-/* MAIN CONTENT */
 main{
-  flex:1;
-  overflow-y:auto;
-  padding:23px 18px 25px;
-  width:100%;
-  max-width:500px;
-  margin:0 auto;
+  flex:1;overflow-y:auto;padding:23px 18px 25px;
+  width:100%;max-width:500px;margin:0 auto;
 }
-.welcome{
-  margin:2px 2px 20px;
-}
-.welcome h2{
-  margin:0;
-  font-size:19px;
-  font-weight:800;
-  color:var(--ink);
-}
-.welcome p{
-  margin:5px 0 0;
-  font-size:12px;
-  color:var(--muted);
-}
-
-/* JOURNEY CARD */
+.welcome{margin:2px 2px 20px}
+.welcome h2{margin:0;font-size:19px;font-weight:800;color:var(--ink)}
+.welcome p{margin:5px 0 0;font-size:12px;color:var(--muted)}
 .journey-card{
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:20px;
-  padding:19px 16px 15px;
+  background:#fff;border:1px solid var(--line);
+  border-radius:20px;padding:19px 16px 15px;
   box-shadow:0 4px 16px #1c3b6410;
 }
 .field-label{
-  display:block;
-  margin:0 0 8px 2px;
-  color:#687386;
-  font-size:12px;
-  font-weight:800;
-  letter-spacing:.55px;
+  display:block;margin:0 0 8px 2px;color:#687386;
+  font-size:12px;font-weight:800;letter-spacing:.55px;
   text-transform:uppercase;
 }
-.location-row{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  position:relative;
-}
+.location-row{display:flex;align-items:center;gap:12px;position:relative}
 .route-symbols{
-  width:18px;
-  min-width:18px;
-  height:100%;
-  position:absolute;
-  left:0;
-  top:0;
-  bottom:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  pointer-events:none;
+  width:18px;min-width:18px;height:100%;
+  position:absolute;left:0;top:0;bottom:0;
+  display:flex;flex-direction:column;align-items:center;
+  pointer-events:none;padding-top:20px;
 }
-.route-dot{
-  width:11px;
-  height:11px;
-  border-radius:50%;
-  z-index:2;
-  flex-shrink:0;
-}
+.route-dot{width:11px;height:11px;border-radius:50%;z-index:2;flex-shrink:0}
 .route-dot.start{background:var(--green)}
 .route-dot.end{background:var(--orange)}
 .route-line{
-  width:2px;
-  height:40px;
-  border-left:2px dotted #bdc8d8;
-  margin:3px 0;
+  width:2px;height:53px;border-left:2px dotted #bdc8d8;margin:3px 0;
 }
 .location-fields{
-  width:100%;
-  display:flex;
-  flex-direction:column;
-  gap:13px;
-  padding-left:28px;
+  width:100%;display:flex;flex-direction:column;
+  gap:13px;padding-left:28px;
 }
-.location-box{
-  position:relative;
-}
+.location-box{position:relative}
 .location-input{
-  width:100%;
-  height:51px;
-  padding:0 15px;
-  border:1px solid #e1e7ef;
-  border-radius:13px;
-  outline:0;
-  background:#fbfcfe;
-  color:var(--ink);
-  font-size:14px;
-  font-weight:550;
+  width:100%;height:51px;padding:0 15px;
+  border:1px solid #e1e7ef;border-radius:13px;
+  outline:0;background:#fbfcfe;color:var(--ink);
+  font-size:14px;font-weight:550;
 }
 .location-input::placeholder{color:#929baa;font-weight:450}
 .location-input:focus{
-  border-color:var(--blue);
-  background:#fff;
+  border-color:var(--blue);background:#fff;
   box-shadow:0 0 0 3px #1877e815;
 }
 .list{
-  display:none;
-  position:absolute;
-  left:0;
-  right:0;
-  top:56px;
-  max-height:230px;
-  overflow-y:auto;
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:13px;
-  box-shadow:0 9px 25px #17203320;
-  z-index:20;
+  display:none;position:absolute;left:0;right:0;top:56px;
+  max-height:230px;overflow-y:auto;background:#fff;
+  border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 9px 25px #17203320;z-index:20;
 }
 .list.open{display:block}
 .item{
-  padding:12px 14px;
-  font-size:13px;
-  border-bottom:1px solid #f0f2f6;
-  cursor:pointer;
+  padding:12px 14px;font-size:13px;
+  border-bottom:1px solid #f0f2f6;cursor:pointer;
 }
-.item small{
-  display:block;
-  color:var(--muted);
-  font-size:10px;
-  margin-top:3px;
-}
-.none{
-  padding:14px;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-}
-
-/* STATUS */
+.item small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.none{padding:14px;color:var(--muted);font-size:12px;line-height:1.5}
 #status{
-  text-align:center;
-  font-weight:650;
-  font-size:12px;
-  min-height:22px;
-  margin:15px 3px 0;
-  line-height:1.5;
+  text-align:center;font-weight:650;font-size:12px;
+  min-height:22px;margin:15px 3px 0;line-height:1.5;
 }
 #stops{margin-top:14px}
-
-/* ROUTE RESULTS */
-.sh{
-  font-size:13px;
-  color:var(--muted);
-  margin:16px 0 10px 3px;
-  font-weight:750;
-}
+.sh{font-size:13px;color:var(--muted);margin:16px 0 10px 3px;font-weight:750}
 .bmtcRouteCard{
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:14px;
-  margin:11px 0;
-  background:#fff;
+  border:1px solid var(--line);border-radius:16px;
+  padding:14px;margin:11px 0;background:#fff;
 }
-.bmtcRouteCard.selected{
-  border:2px solid var(--blue);
-  background:#f4f8ff;
-}
-.bmtcRouteTop{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:9px;
-}
-.routeEndpoints{
-  font-size:14px;
-  font-weight:850;
-  line-height:1.4;
-  color:var(--ink);
-  flex:1;
-}
+.bmtcRouteCard.selected{border:2px solid var(--blue);background:#f4f8ff}
+.bmtcRouteTop{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.routeEndpoints{font-size:14px;font-weight:850;line-height:1.4;color:var(--ink);flex:1}
 .bmtcRouteCount{
-  font-size:10px;
-  color:#536176;
-  background:#f0f3f8;
-  padding:6px 9px;
-  border-radius:20px;
-  white-space:nowrap;
+  font-size:10px;color:#536176;background:#f0f3f8;
+  padding:6px 9px;border-radius:20px;white-space:nowrap;
 }
-.routeMiddleTitle{
-  font-size:11px;
-  font-weight:800;
-  color:var(--muted);
-  margin:15px 0 7px;
-}
+.routeMiddleTitle{font-size:11px;font-weight:800;color:var(--muted);margin:15px 0 7px}
 .bmtcStopList{margin-top:7px}
-.stop{
-  position:relative;
-  padding:7px 0 7px 25px;
-  font-size:12px;
-  line-height:1.4;
-}
+.stop{position:relative;padding:7px 0 7px 25px;font-size:12px;line-height:1.4}
 .stop::before{
-  content:"";
-  position:absolute;
-  left:6px;
-  top:11px;
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  background:var(--blue);
+  content:"";position:absolute;left:6px;top:11px;
+  width:8px;height:8px;border-radius:50%;background:var(--blue);
 }
 .stop::after{
-  content:"";
-  position:absolute;
-  left:9px;
-  top:20px;
-  bottom:-10px;
-  width:2px;
-  background:#d6dfec;
+  content:"";position:absolute;left:9px;top:20px;
+  bottom:-10px;width:2px;background:#d6dfec;
 }
 .stop:last-child::after{display:none}
-.routeMore{
-  font-size:10px;
-  color:var(--muted);
-  margin:7px 0 0 25px;
-}
+.routeMore{font-size:10px;color:var(--muted);margin:7px 0 0 25px}
 .bmtcSelectBtn{
-  width:100%;
-  margin-top:13px;
-  height:42px;
-  border:1px solid var(--blue);
-  border-radius:12px;
-  background:#fff;
-  color:var(--blue);
-  font-size:13px;
-  font-weight:750;
-  cursor:pointer;
+  width:100%;margin-top:13px;height:42px;
+  border:1px solid var(--blue);border-radius:12px;
+  background:#fff;color:var(--blue);font-size:13px;
+  font-weight:750;cursor:pointer;
 }
-.bmtcSelectBtn.selected{
-  background:var(--blue);
-  color:#fff;
-}
+.bmtcSelectBtn.selected{background:var(--blue);color:#fff}
 .bmtcSelectedInfo{
-  padding:11px 12px;
-  border-radius:12px;
-  background:#edf5ff;
-  border:1px solid #d4e5ff;
-  color:#28568e;
-  font-size:11px;
-  font-weight:650;
-  margin:11px 0;
+  padding:11px 12px;border-radius:12px;
+  background:#edf5ff;border:1px solid #d4e5ff;
+  color:#28568e;font-size:11px;font-weight:650;margin:11px 0;
 }
-
-/* TRIP ACTION BUTTONS */
 .trip-actions{
-  display:flex;
-  gap:11px;
-  width:100%;
-  max-width:500px;
-  margin:0 auto;
-  padding:12px 17px;
-  background:#fff;
+  display:flex;gap:11px;width:100%;max-width:500px;
+  margin:0 auto;padding:12px 17px;background:#fff;
   border-top:1px solid var(--line);
 }
 .trip-actions button{
-  flex:1;
-  min-width:0;
-  height:49px;
-  border:0;
-  border-radius:14px;
-  font-size:13px;
-  font-weight:800;
-  letter-spacing:.25px;
-  cursor:pointer;
+  flex:1;min-width:0;height:49px;border:0;
+  border-radius:14px;font-size:13px;font-weight:800;
+  letter-spacing:.25px;cursor:pointer;
 }
 #startBtn{background:var(--blue);color:#fff}
 #endBtn{background:#e9edf3;color:#596579}
-.trip-actions button:disabled{
-  opacity:.45;
-  cursor:not-allowed;
-}
-
-/* BOTTOM NAVIGATION */
+.trip-actions button:disabled{opacity:.45;cursor:not-allowed}
 .bottom-nav{
-  height:62px;
-  display:flex;
-  align-items:center;
-  justify-content:space-around;
-  background:#fff;
+  height:62px;display:flex;align-items:center;
+  justify-content:space-around;background:#fff;
   border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);
 }
 .nav-link{
-  flex:1;
-  height:100%;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:3px;
-  text-decoration:none;
-  color:#8993a3;
-  font-size:10px;
-  font-weight:700;
+  flex:1;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  text-decoration:none;color:#8993a3;font-size:10px;font-weight:700;
 }
 .nav-link.active{color:var(--blue)}
 .nav-link svg{width:21px;height:21px}
 .nav-link.active svg{stroke:var(--blue)}
-
 @media(max-width:360px){
   main{padding-left:13px;padding-right:13px}
   header h1{font-size:18px}
@@ -399,17 +188,15 @@ main{
 </style>
 </head>
 <body>
-  
+
 <header>
   <h1>VRS ROUTE GUIDER</h1>
-
   <button class="menuBtn" id="menuBtn" aria-label="Menu">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
          stroke="#1877e8" stroke-width="2.2" stroke-linecap="round">
       <path d="M4 6h16M4 12h16M4 18h16"/>
     </svg>
   </button>
-
   <div class="dropdown" id="dropdown">
     <button onclick="logout()">Logout</button>
   </div>
@@ -423,30 +210,21 @@ main{
 
   <section class="journey-card">
     <div class="field-label">Your journey</div>
-
     <div class="location-row">
       <div class="route-symbols">
         <span class="route-dot start"></span>
         <span class="route-line"></span>
         <span class="route-dot end"></span>
       </div>
-
       <div class="location-fields">
         <div class="location-box">
-          <input
-            class="location-input"
-            id="startLoc"
-            placeholder="Select starting bus stop"
-            autocomplete="off">
+          <input class="location-input" id="startLoc"
+            placeholder="Select starting bus stop" autocomplete="off">
           <div class="list" id="startList"></div>
         </div>
-
         <div class="location-box">
-          <input
-            class="location-input"
-            id="endLoc"
-            placeholder="Select destination bus stop"
-            autocomplete="off">
+          <input class="location-input" id="endLoc"
+            placeholder="Select destination bus stop" autocomplete="off">
           <div class="list" id="endList"></div>
         </div>
       </div>
@@ -470,7 +248,6 @@ main{
     </svg>
     <span>Home</span>
   </a>
-
   <a class="nav-link" href="profile.html">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -481,19 +258,16 @@ main{
   </a>
 </nav>
 
-<style>
-/* Align route dots with the two input fields */
-.route-symbols{padding-top:20px}
-.route-line{height:53px}
-</style>
-
-<script>
+<!-- PART 2 CONTINUES HERE -->
+  <script>
 "use strict";
 
+/* LOGIN CHECK */
 if(!sessionStorage.getItem("user")){
   location.replace("index.html");
 }
 
+/* ELEMENTS */
 const startLoc=document.getElementById("startLoc");
 const endLoc=document.getElementById("endLoc");
 const startList=document.getElementById("startList");
@@ -503,6 +277,7 @@ const statusEl=document.getElementById("status");
 const stopsEl=document.getElementById("stops");
 const dropdown=document.getElementById("dropdown");
 
+/* DATABASE */
 let DB=null;
 let DB_READY=false;
 let DB_ERROR="";
@@ -511,187 +286,148 @@ let selectedEnd=null;
 let selectedRoute=null;
 let searchNumber=0;
 
+/*
+  Each displayed stop contains:
+  name = one display name
+  ids  = ALL original BMTC stop IDs for that name
+*/
+let UNIQUE_STOPS=[];
+
 function say(message,color="#687386"){
   statusEl.textContent=message;
   statusEl.style.color=color;
 }
 
 function normalizeName(value){
-  return String(value||"").toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  return String(value||"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
     .replace(/bengaluru|bangalore/g," ")
-    .replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+    .replace(/[^a-z0-9]+/g," ")
+    .trim()
+    .replace(/\s+/g," ");
 }
 
+/* LOAD AND DECOMPRESS BMTC DATABASE */
 async function loadDatabase(){
   try{
     say("Downloading Bengaluru BMTC database...");
 
     if(!("DecompressionStream" in window)){
-      throw new Error("This browser cannot open the compressed database. Update Chrome.");
+      throw new Error(
+        "This browser cannot open the compressed database. Update Chrome."
+      );
     }
 
-    const response=await fetch("bmtc-data.json.gz",{cache:"no-store"});
+    const response=await fetch(
+      "bmtc-data.json.gz",
+      {cache:"no-store"}
+    );
+
     if(!response.ok){
-      throw new Error("Cannot find bmtc-data.json.gz. Check your GitHub folder. Error "+response.status);
+      throw new Error(
+        "Cannot find bmtc-data.json.gz. Error "+response.status
+      );
     }
 
     const compressed=await response.arrayBuffer();
-    if(!compressed.byteLength)throw new Error("BMTC database file is empty.");
+
+    if(!compressed.byteLength){
+      throw new Error("BMTC database file is empty.");
+    }
 
     say("Opening BMTC database...");
 
-    const stream=new Blob([compressed]).stream()
+    const stream=new Blob([compressed])
+      .stream()
       .pipeThrough(new DecompressionStream("gzip"));
 
     const textData=await new Response(stream).text();
     const parsed=JSON.parse(textData);
 
-    if(!Array.isArray(parsed.stops)||!Array.isArray(parsed.routes)){
+    if(
+      !Array.isArray(parsed.stops) ||
+      !Array.isArray(parsed.routes)
+    ){
       throw new Error("BMTC database format is incorrect.");
     }
 
-    DB=parsed;
-    DB.stopById=Object.create(null);
+    DB={
+      stops:[],
+      routes:parsed.routes,
+      stopById:{},
+      stopsByName:new Map()
+    };
 
-    DB.stops.forEach(stop=>{
-      if(!stop||stop.length<2)return;
-      const id=String(stop[0]);
-      const name=String(stop[1]||"").trim();
-      if(!name)return;
-      DB.stopById[id]={
-        id:id,name:name,lat:Number(stop[2]),lon:Number(stop[3])
+    /* READ EVERY STOP */
+    for(const raw of parsed.stops){
+      if(!Array.isArray(raw) || raw.length<4)continue;
+
+      const stop={
+        id:String(raw[0]),
+        name:String(raw[1]||"").trim(),
+        lat:Number(raw[2]),
+        lon:Number(raw[3])
       };
-    });
+
+      if(!stop.id || !stop.name)continue;
+
+      DB.stops.push(stop);
+      DB.stopById[stop.id]=stop;
+
+      const key=normalizeName(stop.name);
+      if(!key)continue;
+
+      if(!DB.stopsByName.has(key)){
+        DB.stopsByName.set(key,{
+          key:key,
+          name:stop.name,
+          ids:[],
+          records:[]
+        });
+      }
+
+      const group=DB.stopsByName.get(key);
+
+      if(!group.ids.includes(stop.id)){
+        group.ids.push(stop.id);
+        group.records.push(stop);
+      }
+    }
+
+    /*
+      ONE DISPLAY ENTRY PER UNIQUE NORMALIZED NAME.
+      All original IDs remain inside the entry.
+    */
+    UNIQUE_STOPS=Array.from(DB.stopsByName.values());
 
     DB_READY=true;
-    say("Bengaluru BMTC database ready • "+
-      DB.stops.length.toLocaleString()+" bus stops","#20a568");
+
+    say(
+      "BMTC database ready. "+
+      UNIQUE_STOPS.length+" unique stop names loaded.",
+      "#20a568"
+    );
+
+    console.log("BMTC stops:",DB.stops.length);
+    console.log("Unique stop names:",UNIQUE_STOPS.length);
+    console.log("BMTC routes:",DB.routes.length);
 
   }catch(error){
-    console.error(error);
-    DB_ERROR=error.message||"BMTC database could not be loaded.";
-    say(DB_ERROR,"#d32f2f");
+    console.error("BMTC database error:",error);
+    DB_ERROR=error.message||"Unknown database error";
+    say("BMTC database error: "+DB_ERROR,"#d32f2f");
   }
 }
 
-function closeLists(except){
-  [startList,endList].forEach(list=>{
-    if(list!==except)list.classList.remove("open");
-  });
+/* CLOSE AUTOCOMPLETE LISTS */
+function closeLists(){
+  startList.classList.remove("open");
+  endList.classList.remove("open");
 }
 
-function showSuggestions(input,list,type){
-  list.innerHTML="";
-
-  if(!DB_READY){
-    const msg=document.createElement("div");
-    msg.className="none";
-    msg.textContent=DB_ERROR||"BMTC database is loading. Please wait...";
-    list.appendChild(msg);
-    list.classList.add("open");
-    return;
-  }
-
-  const query=normalizeName(input.value);
-
-  if(!query){
-    const msg=document.createElement("div");
-    msg.className="none";
-    msg.textContent="Type a Bengaluru bus stop name.";
-    list.appendChild(msg);
-    list.classList.add("open");
-    return;
-  }
-
-  const words=query.split(" ").filter(Boolean);
-  const matches=[];
-
-  for(const stop of DB.stops){
-    if(!stop||!stop[0]||!stop[1])continue;
-    const name=String(stop[1]).trim();
-    const normalized=normalizeName(name);
-    if(!normalized||!words.every(word=>normalized.includes(word)))continue;
-
-    matches.push({
-      id:String(stop[0]),
-      name:name,
-      lat:Number(stop[2]),
-      lon:Number(stop[3]),
-      score:normalized.startsWith(query)?0:1
-    });
-  }
-
-  matches.sort((a,b)=>a.score-b.score||a.name.localeCompare(b.name));
-
-  if(!matches.length){
-    const msg=document.createElement("div");
-    msg.className="none";
-    msg.textContent="No matching Bengaluru BMTC stop found. Try another spelling.";
-    list.appendChild(msg);
-  }else{
-    matches.slice(0,40).forEach(stop=>{
-      const item=document.createElement("div");
-      item.className="item";
-
-      const name=document.createElement("div");
-      name.textContent=stop.name;
-      item.appendChild(name);
-
-      const hint=document.createElement("small");
-      hint.textContent="Bengaluru BMTC bus stop";
-      item.appendChild(hint);
-
-      item.addEventListener("pointerdown",event=>{
-        event.preventDefault();
-        input.value=stop.name;
-        list.classList.remove("open");
-        input.blur();
-
-        if(type==="start"){
-          selectedStart=stop;
-          if(selectedEnd&&selectedEnd.id===stop.id){
-            selectedEnd=null;
-            endLoc.value="";
-          }
-        }else{
-          selectedEnd=stop;
-          if(selectedStart&&selectedStart.id===stop.id){
-            selectedStart=null;
-            startLoc.value="";
-          }
-        }
-        searchRoutes();
-      });
-
-      list.appendChild(item);
-    });
-  }
-
-  list.classList.add("open");
-}
-
-function setupPicker(input,list,type){
-  input.addEventListener("focus",()=>{
-    closeLists(list);
-    showSuggestions(input,list,type);
-  });
-
-  input.addEventListener("input",()=>{
-    if(type==="start")selectedStart=null;
-    else selectedEnd=null;
-    resetRouteSelection();
-    showSuggestions(input,list,type);
-  });
-
-  input.addEventListener("blur",()=>{
-    setTimeout(()=>list.classList.remove("open"),180);
-  });
-}
-
-setupPicker(startLoc,startList,"start");
-setupPicker(endLoc,endList,"end");
-
+/* CLEAR OLD ROUTE SELECTION */
 function resetRouteSelection(){
   searchNumber++;
   selectedRoute=null;
@@ -699,64 +435,198 @@ function resetRouteSelection(){
   stopsEl.innerHTML="";
 }
 
-document.getElementById("menuBtn").addEventListener("click",event=>{
-  event.stopPropagation();
-  dropdown.classList.toggle("open");
-});
+/*
+  AUTOCOMPLETE:
+  Searches UNIQUE_STOPS, not DB.stops.
+  Therefore duplicate names appear only once.
+*/
+function showSuggestions(input,list,type){
+  list.innerHTML="";
+
+  if(!DB_READY){
+    const message=document.createElement("div");
+    message.className="none";
+    message.textContent=DB_ERROR||
+      "BMTC database is still loading...";
+    list.appendChild(message);
+    list.classList.add("open");
+    return;
+  }
+
+  const query=normalizeName(input.value);
+
+  if(!query){
+    list.classList.remove("open");
+    return;
+  }
+
+  const words=query.split(" ");
+
+  const matches=UNIQUE_STOPS.filter(group=>{
+    const name=group.key;
+
+    return words.every(word=>name.includes(word));
+  });
+
+  matches.sort((a,b)=>{
+    const aStarts=a.key.startsWith(query);
+    const bStarts=b.key.startsWith(query);
+
+    if(aStarts!==bStarts)return aStarts?-1:1;
+
+    return a.name.localeCompare(b.name);
+  });
+
+  const results=matches.slice(0,40);
+
+  if(!results.length){
+    const empty=document.createElement("div");
+    empty.className="none";
+    empty.textContent="No matching bus stop found.";
+    list.appendChild(empty);
+  }
+
+  results.forEach(group=>{
+    const item=document.createElement("div");
+    item.className="item";
+
+    item.textContent=group.name;
+
+    item.addEventListener("mousedown",event=>{
+      event.preventDefault();
+
+      /*
+        Keep ALL IDs for this displayed stop.
+        Do not choose the first ID here.
+      */
+      const selected={
+        name:group.name,
+        key:group.key,
+        ids:[...group.ids],
+        records:[...group.records]
+      };
+
+      if(type==="start"){
+        selectedStart=selected;
+        startLoc.value=group.name;
+      }else{
+        selectedEnd=selected;
+        endLoc.value=group.name;
+      }
+
+      closeLists();
+      searchRoutes();
+    });
+
+    list.appendChild(item);
+  });
+
+  list.classList.add("open");
+}
+
+/* SET UP BOTH STOP PICKERS */
+function setupPicker(input,list,type){
+
+  input.addEventListener("focus",()=>{
+    closeLists();
+    showSuggestions(input,list,type);
+  });
+
+  input.addEventListener("input",()=>{
+    if(type==="start"){
+      selectedStart=null;
+    }else{
+      selectedEnd=null;
+    }
+
+    resetRouteSelection();
+    showSuggestions(input,list,type);
+  });
+
+  input.addEventListener("blur",()=>{
+    setTimeout(()=>{
+      list.classList.remove("open");
+    },180);
+  });
+}
+
+setupPicker(startLoc,startList,"start");
+setupPicker(endLoc,endList,"end");
+
+/* MENU */
+document.getElementById("menuBtn")
+  .addEventListener("click",event=>{
+    event.stopPropagation();
+    dropdown.classList.toggle("open");
+  });
 
 document.addEventListener("click",()=>{
   dropdown.classList.remove("open");
 });
 
+/*
+  ROUTE SEARCH USING ALL DUPLICATE STOP IDS.
+
+  Example:
+  Hongasandra may have IDs A and B.
+  Majestic may have IDs C, D and E.
+
+  This checks all valid start/end combinations
+  in every route pattern.
+*/
 function findMatchingRoutes(startStop,endStop){
+
   const grouped=new Map();
 
+  const startIds=new Set(startStop.ids.map(String));
+  const endIds=new Set(endStop.ids.map(String));
+
   for(const route of DB.routes){
+
     if(!Array.isArray(route)||route.length<5)continue;
 
-    const routeId=String(route[0]);
+    const routeId=String(route[0]||"");
     const routeNumber=String(route[1]||"");
     const patterns=Array.isArray(route[4])?route[4]:[];
 
     for(const pattern of patterns){
+
       if(!pattern||!Array.isArray(pattern.s))continue;
 
       const ids=pattern.s.map(String);
 
       for(let from=0;from<ids.length;from++){
-        if(ids[from]!==startStop.id)continue;
 
-        let to=-1;
-        for(let i=from+1;i<ids.length;i++){
-          if(ids[i]===endStop.id){
-            to=i;
-            break;
-          }
+        if(!startIds.has(ids[from]))continue;
+
+        for(let to=from+1;to<ids.length;to++){
+
+          if(!endIds.has(ids[to]))continue;
+
+          const segmentIds=ids.slice(from,to+1);
+          const signature=routeId+"|"+segmentIds.join("|");
+
+          if(grouped.has(signature))continue;
+
+          const routeStops=segmentIds.map(id=>{
+            const stop=DB.stopById[id];
+
+            return{
+              id:id,
+              name:stop?stop.name:id,
+              lat:stop?stop.lat:null,
+              lon:stop?stop.lon:null
+            };
+          });
+
+          grouped.set(signature,{
+            routeId:routeId,
+            number:routeNumber,
+            start:ids[from],
+            end:ids[to],
+            stops:routeStops
+          });
         }
-        if(to===-1)continue;
-
-        const segmentIds=ids.slice(from,to+1);
-        const signature=segmentIds.join("|");
-
-        if(grouped.has(signature))continue;
-
-        const routeStops=segmentIds.map(id=>{
-          const stop=DB.stopById[id];
-          return {
-            id:id,
-            name:stop?stop.name:id,
-            lat:stop?stop.lat:null,
-            lon:stop?stop.lon:null
-          };
-        });
-
-        grouped.set(signature,{
-          routeId:routeId,
-          number:routeNumber,
-          start:startStop.id,
-          end:endStop.id,
-          stops:routeStops
-        });
       }
     }
   }
@@ -764,8 +634,11 @@ function findMatchingRoutes(startStop,endStop){
   return Array.from(grouped.values());
 }
 
+/* SELECT IMPORTANT INTERMEDIATE STOPS */
 function getHighlightedStops(allStops){
+
   const middle=allStops.slice(1,-1);
+
   if(middle.length<=3)return middle;
 
   const indexes=[
@@ -777,7 +650,10 @@ function getHighlightedStops(allStops){
   return [...new Set(indexes)].map(i=>middle[i]);
 }
 
+/* PART 3 CONTINUES HERE */
+/* CREATE ROUTE CARD */
 function createRouteCard(route){
+
   const card=document.createElement("section");
   card.className="bmtcRouteCard";
 
@@ -786,8 +662,9 @@ function createRouteCard(route){
 
   const endpoints=document.createElement("div");
   endpoints.className="routeEndpoints";
+
   endpoints.textContent=
-    route.stops[0].name+"  →  "+
+    route.stops[0].name+" → "+
     route.stops[route.stops.length-1].name;
 
   const count=document.createElement("span");
@@ -800,6 +677,7 @@ function createRouteCard(route){
   const highlighted=getHighlightedStops(route.stops);
 
   if(highlighted.length){
+
     const title=document.createElement("div");
     title.className="routeMiddleTitle";
     title.textContent="INTERMEDIATE STOPS";
@@ -820,11 +698,16 @@ function createRouteCard(route){
     if(route.stops.length>5){
       const more=document.createElement("div");
       more.className="routeMore";
-      more.textContent="Showing 3 key stops from "+
+
+      more.textContent=
+        "Showing 3 key stops from "+
         (route.stops.length-2)+" intermediate stops";
+
       card.appendChild(more);
     }
+
   }else{
+
     const note=document.createElement("div");
     note.className="routeMiddleTitle";
     note.textContent="No intermediate stops";
@@ -841,45 +724,63 @@ function createRouteCard(route){
   });
 
   card.appendChild(button);
+
   return card;
 }
 
+/* CHOOSE ROUTE */
 function chooseRoute(route,card,button){
+
   selectedRoute=route;
 
-  document.querySelectorAll(".bmtcRouteCard").forEach(other=>{
-    other.classList.remove("selected");
-    const old=other.querySelector(".bmtcSelectBtn");
-    if(old){
-      old.classList.remove("selected");
-      old.textContent="Select this route";
-    }
-  });
+  document.querySelectorAll(".bmtcRouteCard")
+    .forEach(other=>{
+      other.classList.remove("selected");
+
+      const old=other.querySelector(".bmtcSelectBtn");
+
+      if(old){
+        old.classList.remove("selected");
+        old.textContent="Select this route";
+      }
+    });
 
   card.classList.add("selected");
   button.classList.add("selected");
   button.textContent="✓ Route selected";
 
   startBtn.disabled=false;
+
   say("Route selected. Ready to start trip.","#20a568");
 }
 
+/* SEARCH ROUTES */
 async function searchRoutes(){
+
   resetRouteSelection();
 
   if(!selectedStart||!selectedEnd)return;
-
-  if(selectedStart.id===selectedEnd.id){
-    say("Start and destination cannot be the same.","#d32f2f");
-    return;
-  }
 
   if(!DB_READY){
     say(DB_ERROR||"BMTC database is still loading.","#d32f2f");
     return;
   }
 
+  /*
+    Same displayed stop name may have multiple IDs.
+    Compare all IDs instead of comparing only one.
+  */
+  const sameStop=selectedStart.ids.some(id=>
+    selectedEnd.ids.includes(id)
+  );
+
+  if(sameStop){
+    say("Start and destination cannot be the same stop.","#d32f2f");
+    return;
+  }
+
   const thisSearch=searchNumber;
+
   say("Searching Bengaluru BMTC routes...");
 
   const loading=document.createElement("div");
@@ -888,33 +789,47 @@ async function searchRoutes(){
   stopsEl.appendChild(loading);
 
   await new Promise(resolve=>requestAnimationFrame(resolve));
+
   if(thisSearch!==searchNumber)return;
 
   try{
+
     const routes=findMatchingRoutes(selectedStart,selectedEnd);
 
     if(thisSearch!==searchNumber)return;
+
     stopsEl.innerHTML="";
 
     if(!routes.length){
+
       const message=document.createElement("div");
       message.className="none";
+
       message.textContent=
-        "No direct BMTC route found between these stops. Connecting buses are not included.";
+        "No direct BMTC route found between these stops. "+
+        "Connecting buses are not included.";
+
       stopsEl.appendChild(message);
+
       say("No direct BMTC route found.","#d32f2f");
       return;
     }
 
     const heading=document.createElement("div");
     heading.className="sh";
-    heading.textContent=routes.length+" different route patterns found";
+
+    heading.textContent=
+      routes.length+" different route patterns found";
+
     stopsEl.appendChild(heading);
 
     const info=document.createElement("div");
     info.className="bmtcSelectedInfo";
+
     info.textContent=
-      "Check the start, destination and intermediate stops. Select the route you are driving.";
+      "Check the start, destination and intermediate stops. "+
+      "Select the route you are driving.";
+
     stopsEl.appendChild(info);
 
     routes.slice(0,30).forEach(route=>{
@@ -922,29 +837,38 @@ async function searchRoutes(){
     });
 
     if(routes.length>30){
+
       const extra=document.createElement("div");
       extra.className="none";
-      extra.textContent="Showing the first 30 different route patterns.";
+
+      extra.textContent=
+        "Showing the first 30 different route patterns.";
+
       stopsEl.appendChild(extra);
     }
 
-    say("Found "+routes.length+" different routes. Select your route.","#20a568");
+    say(
+      "Found "+routes.length+
+      " different routes. Select your route.",
+      "#20a568"
+    );
 
   }catch(error){
+
     console.error("Route search error:",error);
+
     stopsEl.innerHTML="";
 
     const message=document.createElement("div");
     message.className="none";
     message.textContent="Unable to search routes. Please try again.";
+
     stopsEl.appendChild(message);
 
     say("Route search failed.","#d32f2f");
   }
 }
-    </script>
-    
-<script>
+
 /* START TRIP AND PUBLISH TO FIRESTORE */
 async function startTrip(){
 
@@ -971,12 +895,14 @@ async function startTrip(){
   }
 
   startBtn.disabled=true;
+
   say("Publishing trip to Firebase...");
 
   const tripId="VRS_"+Date.now()+"_"+
     Math.random().toString(36).slice(2,8);
 
   const tripData={
+
     tripId:tripId,
     driverId:driverId,
 
@@ -986,8 +912,8 @@ async function startTrip(){
     start:selectedStart.name,
     end:selectedEnd.name,
 
-    startStopId:selectedStart.id,
-    endStopId:selectedEnd.id,
+    startStopId:selectedRoute.start,
+    endStopId:selectedRoute.end,
 
     stops:selectedRoute.stops,
 
@@ -1002,8 +928,11 @@ async function startTrip(){
   };
 
   try{
+
     if(typeof window.publishTripToFirestore!=="function"){
-      throw new Error("Firebase connection is not ready. Reload the page.");
+      throw new Error(
+        "Firebase connection is not ready. Reload the page."
+      );
     }
 
     await window.publishTripToFirestore(tripData);
@@ -1018,10 +947,12 @@ async function startTrip(){
     location.href="map.html";
 
   }catch(error){
+
     console.error("Trip publishing error:",error);
 
     say(
-      "Could not publish trip: "+(error.message||"Please try again."),
+      "Could not publish trip: "+
+      (error.message||"Please try again."),
       "#d32f2f"
     );
 
@@ -1041,12 +972,12 @@ function logout(){
   location.replace("index.html");
 }
 
-/* MAKE FUNCTIONS AVAILABLE TO HTML BUTTONS */
+/* HTML BUTTON FUNCTIONS */
 window.startTrip=startTrip;
 window.endTrip=endTrip;
 window.logout=logout;
 
-/* LOAD BMTC DATABASE */
+/* LOAD DATABASE */
 loadDatabase();
 </script>
 
@@ -1061,13 +992,13 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDSGfbo8Cr50r_7tPIy0O9D9v6_CxIcQiE",
-  authDomain: "github-321ee.firebaseapp.com",
-  projectId: "github-321ee",
-  storageBucket: "github-321ee.firebasestorage.app",
-  messagingSenderId: "38031092291",
-  appId: "1:38031092291:web:80aa166a3e43b593f042f6"
+const firebaseConfig={
+  apiKey:"AIzaSyDSGfbo8Cr50r_7_tPIy0O9D9v6_CxIcQiE",
+  authDomain:"github-321ee.firebaseapp.com",
+  projectId:"github-321ee",
+  storageBucket:"github-321ee.firebasestorage.app",
+  messagingSenderId:"38031092291",
+  appId:"1:38031092291:web:80aa166a3e43b593f042f6"
 };
 
 const app=initializeApp(firebaseConfig);
