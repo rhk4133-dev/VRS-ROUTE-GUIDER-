@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VRS ROUTE GUIDER - Live Trip</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root{
+  --blue:#0866df;
+  --ink:#101828;
+  --muted:#667085;
+  --line:#e5eaf1;
+  --green:#159957;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;font-family:system-ui,Arial,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden;background:#fff;color:var(--ink)}
+
+header{
+  height:58px;flex:none;display:flex;align-items:center;
+  justify-content:space-between;padding:0 15px;
+  border-bottom:1px solid var(--line);background:#fff;z-index:500
+}
+.brand{font-size:16px;font-weight:850;letter-spacing:.5px}
+.live{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:var(--green)}
+.dot{width:8px;height:8px;background:#16a36a;border-radius:50%}
+
+#map{flex:1;min-height:120px;width:100%;background:#eaf0f6}
+
+.panel{
+  flex:none;background:#fff;border-top:1px solid var(--line);
+  padding:12px 15px calc(12px + env(safe-area-inset-bottom));
+  box-shadow:0 -5px 20px #10213a12;
+  max-height:58%;overflow-y:auto;z-index:400
+}
+.routehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.routeNo{font-size:21px;font-weight:850;color:var(--blue)}
+.tripstate{font-size:10px;font-weight:800;color:var(--green);background:#eaf8f0;padding:7px 10px;border-radius:20px}
+
+.fromto{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.place{min-width:0;background:#f5f8fc;border:1px solid #edf1f6;border-radius:12px;padding:9px 10px}
+.place small{display:block;color:var(--muted);font-size:10px;font-weight:750}
+.place strong{display:block;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.info{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin:8px 0}
+.condition{
+  display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px
+}
+.condition small{font-size:11px;color:var(--muted);font-weight:750}
+.condition strong{font-size:13px;color:#174a91}
+
+.next{border:1px solid #dce9ff;background:#f4f8ff;border-radius:13px;padding:10px 12px;margin-top:9px}
+.next small{display:block;color:#55729b;font-size:10px;font-weight:800}
+.next strong{display:block;color:#174a91;font-size:15px;margin-top:2px}
+
+#statusMessage{
+  display:none;background:#fff7e6;color:#875400;
+  border-radius:10px;padding:9px 11px;font-size:12px;margin-top:8px
+}
+
+ .test{
+  display:none;
+  margin-top:12px;padding:12px;border:1.5px dashed var(--blue);
+  border-radius:14px;background:#f4f8ff
+}
+.test.active{display:block}
+.testBtn:first-child{grid-column:1/-1}
+.testTitle{font-size:13px;font-weight:850;color:var(--blue);margin-bottom:10px}
+.testButtons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.testBtn{
+  height:55px;border:0;border-radius:13px;
+  background:var(--blue);color:#fff;font-size:15px;font-weight:850
+}
+.reset{grid-column:1/-1;background:#e8edf5;color:#263449}
+
+.actions{display:flex;gap:10px;margin-top:12px}
+.btn{height:47px;border:0;border-radius:13px;font-size:14px;font-weight:800}
+.back{background:#edf2f7;color:#263449;padding:0 17px}
+.end{flex:1;background:#e53935;color:#fff}
+
+.bus-marker{width:46px;height:46px;display:grid;place-items:center;filter:drop-shadow(0 4px 3px #0005)}
+.bus-shell{
+  width:39px;height:39px;border-radius:12px;
+  background:linear-gradient(145deg,#1682ff,#0649b8);
+  border:2px solid #fff;box-shadow:0 2px 7px #002b6b66;
+  display:grid;place-items:center;font-size:24px
+}
+.stop-pin{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #0866df;box-shadow:0 1px 4px #0005}
+.stop-pin.done{background:#159957;border-color:#fff;box-shadow:0 0 0 2px #159957}
+
+.condition-overlay{
+  display:none;position:fixed;inset:0;z-index:2000;
+  background:#10182888;align-items:center;justify-content:center;padding:22px
+}
+.condition-card{
+  width:100%;max-width:390px;background:#fff;border-radius:20px;
+  padding:23px 19px;box-shadow:0 15px 45px #0003
+}
+.condition-card h2{font-size:20px;margin:0 0 7px}
+.condition-card p{font-size:13px;color:#667085;margin:0 0 19px}
+.condition-options{display:grid;gap:10px}
+.condition-choice{
+  width:100%;height:53px;border:1px solid #dce4ef;
+  border-radius:12px;background:#f7f9fc;color:#172b48;
+  font-size:15px;font-weight:800
+}
+.condition-later{
+  width:100%;height:43px;margin-top:12px;border:0;
+  background:#fff;color:#667085;font-weight:750
+}
+
+@media(min-width:700px){
+  .panel{width:440px;max-height:58%;position:absolute;left:18px;bottom:18px;border:1px solid var(--line);border-radius:18px}
+  header{height:64px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">VRS ROUTE GUIDER</div>
+  <div class="live"><span class="dot"></span><span id="liveText">TRIP ACTIVE</span></div>
+</header>
+
+<div id="map"></div>
+
+<section class="panel">
+
+  <div class="routehead">
+    <div class="routeNo" id="routeNo">BMTC ROUTE</div>
+    <div class="tripstate">TRIP IN PROGRESS</div>
+  </div>
+
+  <div class="fromto">
+    <div class="place">
+      <small>Starting point</small>
+      <strong id="fromName">—</strong>
+    </div>
+    <div class="place">
+      <small>Destination</small>
+      <strong id="toName">—</strong>
+    </div>
+  </div>
+
+  <div class="info">
+    <span id="progress">Loading selected route...</span>
+    <span id="accuracy">GPS: —</span>
+  </div>
+
+  <div class="condition">
+    <small>BUS CONDITION</small>
+    <strong id="busCondition">Not reported</strong>
+  </div>
+
+  <div class="next">
+    <small>Next bus stop</small>
+    <strong id="nextStop">Loading stops...</strong>
+  </div>
+
+  <div id="statusMessage"></div>
+
+  <div class="test" id="testControls">
+    <div class="testTitle">TEST MODE</div>
+    <div class="testButtons">
+      <button class="testBtn" onclick="moveBus()">MOVE BUS TO NEXT STOP</button>
+      <button class="testBtn reset" onclick="resetTest()">RESET TEST</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn back" onclick="backHome()">BACK</button>
+    <button class="btn end" onclick="finishTrip()">END TRIP</button>
+  </div>
+
+</section>
+
+<div class="condition-overlay" id="conditionOverlay">
+  <div class="condition-card">
+    <h2>Bus condition</h2>
+    <p id="conditionStopText">Select the current bus condition.</p>
+
+    <div class="condition-options">
+      <button class="condition-choice" onclick="selectCondition('EMPTY')">EMPTY</button>
+      <button class="condition-choice" onclick="selectCondition('STANDING')">STANDING</button>
+      <button class="condition-choice" onclick="selectCondition('FULL')">FULL</button>
+    </div>
+
+    <button class="condition-later" onclick="closeConditionPopup()">Not now</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+/* LOGIN CHECK */
+if(!sessionStorage.getItem("user")){
+  location.replace("index.html");
+}
+
+/* READ SELECTED TRIP */
+let trip = null;
+
+try{
+  trip = JSON.parse(
+    sessionStorage.getItem("vrsActiveTrip") || "null"
+  );
+}catch(error){
+  console.error(error);
+}
+
+if(!trip || !Array.isArray(trip.stops) || trip.stops.length < 2){
+  alert("No selected route found. Please select a route again.");
+  location.replace("home.html");
+  throw new Error("Selected trip unavailable");
+}
+
+/* TRIP DETAILS */
+if(!trip.tripId){
+  alert("Trip ID missing. Please start the trip again.");
+  location.replace("home.html");
+  throw new Error("Trip ID unavailable");
+}
+
+const activeTripId = String(trip.tripId);
+
+$("routeNo").textContent = "BMTC " + (trip.number || "ROUTE");
+$("fromName").textContent = trip.start || "—";
+$("toName").textContent = trip.end || "—";
+
+/* ROUTE STOPS */
+let routeStops = trip.stops.map(stop => ({
+  id: String(stop.id ?? ""),
+  name: String(stop.name || "Bus stop"),
+  lat: Number(stop.lat),
+  lon: Number(stop.lon)
+})).filter(stop =>
+  Number.isFinite(stop.lat) &&
+  Number.isFinite(stop.lon) &&
+  stop.lat !== 0 &&
+  stop.lon !== 0 &&
+  stop.lat >= -90 &&
+  stop.lat <= 90 &&
+  stop.lon >= -180 &&
+  stop.lon <= 180
+);
+
+let stopMarkers = [];
+let routeLine = null;
+let watchId = null;
+let gpsStarted = false;
+let nativeStarted = false;
+const TEST_MODE_KEY = "vrsTestModeEnabled";
+let testMode = localStorage.getItem(TEST_MODE_KEY) === "true";
+let nextStopIndex = 1;
+let movementProgress = 0;
+let currentPopupStop = null;
+let lastFirestoreLocationWrite = 0;
+let animationFrameId = null;
+let animationRunning = false;
+let lastTestWriteAt = 0;
+const TEST_SEGMENT_DURATION = 15000; // 15 seconds between adjacent stops
+
+/* STATUS MESSAGE */
+function showMessage(message){
+  $("statusMessage").style.display = "block";
+  $("statusMessage").textContent = message;
+}
+
+function clearMessage(){
+  $("statusMessage").style.display = "none";
+}
+
+/* MAP */
+const map = L.map("map", {
+  zoomControl:false
+}).setView([12.9716,77.5946],12);
+
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  maxZoom:19,
+  attribution:"© OpenStreetMap"
+}).addTo(map);
+
+L.control.zoom({position:"topright"}).addTo(map);
+
+/* BUS ICON */
+const busIcon = L.divIcon({
+  className:"",
+  html:'<div class="bus-marker"><div class="bus-shell">🚌</div></div>',
+  iconSize:[46,46],
+  iconAnchor:[23,23]
+});
+
+const busMarker = L.marker([12.9716,77.5946],{
+  icon:busIcon,
+  zIndexOffset:1000
+}).addTo(map);
+
+/* DRAW SELECTED ROUTE */
+function renderRoute(){
+
+  if(routeStops.length < 2){
+    $("progress").textContent = "Route coordinates missing";
+    $("nextStop").textContent = "Stops unavailable";
+    showMessage("The selected route does not contain valid stop coordinates. Check the BMTC stop data in home.html.");
+    return false;
+  }
+
+  const points = routeStops.map(stop=>[stop.lat,stop.lon]);
+
+  routeLine = L.polyline(points,{
+    color:"#0866df",
+    weight:6,
+    opacity:.9,
+    lineCap:"round",
+    lineJoin:"round"
+  }).addTo(map);
+
+  routeStops.forEach((stop,index)=>{
+
+    const marker = L.marker([stop.lat,stop.lon],{
+      icon:L.divIcon({
+        className:"",
+        html:'<div class="stop-pin"></div>',
+        iconSize:[12,12],
+        iconAnchor:[6,6]
+      })
+    }).addTo(map);
+
+    marker.bindTooltip((index+1)+". "+stop.name);
+    stopMarkers.push(marker);
+  });
+
+  map.fitBounds(routeLine.getBounds(),{padding:[35,35]});
+
+  busMarker.setLatLng(points[0]);
+
+  $("progress").textContent = routeStops.length + " stops loaded";
+  updateNextStop();
+
+  return true;
+}
+
+/* NEXT STOP DISPLAY */
+function updateNextStop(){
+
+  if(nextStopIndex >= routeStops.length){
+    $("nextStop").textContent = "Destination reached";
+    $("progress").textContent = "All stops completed";
+    return;
+  }
+
+  $("nextStop").textContent = routeStops[nextStopIndex].name;
+
+  $("progress").textContent =
+    "Stop " + nextStopIndex + " of " + (routeStops.length-1);
+}
+
+/* FIRESTORE LOCATION UPDATE */
+async function saveLocationToFirestore(lat,lon,accuracy){
+
+  const now = Date.now();
+
+  if(now-lastFirestoreLocationWrite < 3000) return;
+
+  lastFirestoreLocationWrite = now;
+
+  try{
+
+    if(typeof window.updateTripLocation !== "function"){
+      console.log("Firestore location function is not ready yet.");
+      return;
+    }
+
+    await window.updateTripLocation(
+      activeTripId,
+      lat,
+      lon,
+      accuracy,
+      nextStopIndex
+    );
+
+  }catch(error){
+
+    console.error("Firestore location update failed:",error);
+
+    showMessage("Could not update live location in Firestore. Check internet connection.");
+  }
+}
+
+/* MARK STOP COMPLETED */
+function markStopCompleted(index){
+
+  if(index < 0 || index >= routeStops.length) return;
+
+  const marker = stopMarkers[index];
+
+  if(marker){
+    const element = marker.getElement();
+    const pin = element?.querySelector(".stop-pin");
+    if(pin) pin.classList.add("done");
+  }
+
+  nextStopIndex = Math.max(nextStopIndex,index+1);
+  movementProgress = 0;
+
+  updateNextStop();
+
+  if(typeof window.updateTripProgress === "function"){
+    window.updateTripProgress(activeTripId,nextStopIndex)
+      .catch(error=>console.error("Progress update failed:",error));
+  }
+}
+
+/* SHOW CONDITION POPUP */
+function showConditionPopup(index){
+
+  if(index < 0 || index >= routeStops.length) return;
+
+  currentPopupStop = {
+    index:index,
+    name:routeStops[index].name
+  };
+
+  $("conditionStopText").textContent =
+    "Bus reached " + currentPopupStop.name +
+    ". Select the current bus condition.";
+
+  $("conditionOverlay").style.display = "flex";
+}
+
+function closeConditionPopup(){
+  $("conditionOverlay").style.display = "none";
+}
+
+/* SAVE CONDITION TO FIRESTORE */
+async function selectCondition(value){
+
+  if(!currentPopupStop) return;
+
+  $("busCondition").textContent = value;
+
+  try{
+    if(typeof window.updateTripCondition !== "function"){
+      throw new Error("Firebase is not ready yet. Please try again.");
+    }
+
+    await window.updateTripCondition(
+      activeTripId,
+      value,
+      currentPopupStop.index,
+      currentPopupStop.name
+    );
+
+    currentPopupStop = null;
+    closeConditionPopup();
+    showMessage("Bus condition updated successfully.");
+  }catch(error){
+    console.error("Condition update failed:",error);
+    showMessage("Could not save bus condition. Check internet and try again.");
+  }
+}
+
+/* TEST MODE: SMOOTHLY MOVE TO THE NEXT STOP */
+async function moveBus(){
+
+  if(!testMode){
+    showMessage("Turn on Test Mode from Home > Features first.");
+    return;
+  }
+
+  if(routeStops.length < 2){
+    showMessage("No route stops are available.");
+    return;
+  }
+
+  if(animationRunning){
+    showMessage("Bus is already moving. Please wait until it reaches the stop.");
+    return;
+  }
+
+  if(nextStopIndex >= routeStops.length){
+    showMessage("Destination reached. Press RESET TEST to start again.");
+    return;
+  }
+
+  clearMessage();
+  animationRunning = true;
+  $("liveText").textContent = "TEST BUS MOVING";
+
+  const from = routeStops[nextStopIndex-1];
+  const to = routeStops[nextStopIndex];
+  const startedAt = performance.now();
+  lastTestWriteAt = 0;
+
+  const animate = now => {
+    if(!animationRunning || !testMode) return;
+
+    const rawProgress = Math.min(1,(now-startedAt)/TEST_SEGMENT_DURATION);
+    // Smooth ease-in/ease-out movement between the two real stop coordinates.
+    const eased = rawProgress < 0.5
+      ? 4*rawProgress*rawProgress*rawProgress
+      : 1-Math.pow(-2*rawProgress+2,3)/2;
+
+    movementProgress = rawProgress;
+
+    const lat = from.lat + (to.lat-from.lat)*eased;
+    const lon = from.lon + (to.lon-from.lon)*eased;
+
+    busMarker.setLatLng([lat,lon]);
+    map.panTo([lat,lon],{animate:false});
+
+    $("progress").textContent =
+      "Bus moving to " + to.name + " • " + Math.round(rawProgress*100) + "%";
+
+    if(now-lastTestWriteAt >= 1000 || rawProgress === 1){
+      lastTestWriteAt = now;
+      saveTestLocation(lat,lon,nextStopIndex-1).catch(error=>{
+        console.error("Test location save failed:",error);
+      });
+    }
+
+    if(rawProgress < 1){
+      animationFrameId = requestAnimationFrame(animate);
+      return;
+    }
+
+    animationRunning = false;
+    animationFrameId = null;
+    movementProgress = 0;
+
+    busMarker.setLatLng([to.lat,to.lon]);
+    map.panTo([to.lat,to.lon],{animate:true,duration:0.5});
+
+    completeTestStop(nextStopIndex);
+  };
+
+  animationFrameId = requestAnimationFrame(animate);
+}
+
+async function saveTestLocation(lat,lon,segmentIndex){
+  if(typeof window.updateTestTripLocation !== "function") return;
+
+  await window.updateTestTripLocation(
+    activeTripId,
+    lat,
+    lon,
+    segmentIndex,
+    nextStopIndex
+  );
+}
+
+function completeTestStop(index){
+
+  if(index < 0 || index >= routeStops.length) return;
+
+  const marker = stopMarkers[index];
+  if(marker){
+    const element = marker.getElement();
+    const pin = element?.querySelector(".stop-pin");
+    if(pin) pin.classList.add("done");
+  }
+
+  nextStopIndex = index+1;
+  updateNextStop();
+  $("liveText").textContent = "TEST MODE • STOP ARRIVED";
+  $("progress").textContent = "Reached stop " + (index+1) + " of " + routeStops.length;
+
+  saveTestLocation(
+    routeStops[index].lat,
+    routeStops[index].lon,
+    index
+  ).catch(error=>console.error("Arrival location save failed:",error));
+
+  if(typeof window.updateTestTripProgress === "function"){
+    window.updateTestTripProgress(activeTripId,index,nextStopIndex)
+      .catch(error=>console.error("Test progress update failed:",error));
+  }
+
+  // This condition prompt is shown only on the driver's map.
+  showConditionPopup(index);
+}
+
+/* TEST MODE: RESET TO THE FIRST STOP */
+function resetTest(){
+
+  if(!testMode){
+    showMessage("Turn on Test Mode from Home > Features first.");
+    return;
+  }
+
+  if(routeStops.length < 2){
+    showMessage("No route stops are available.");
+    return;
+  }
+
+  animationRunning = false;
+  if(animationFrameId !== null){
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+
+  nextStopIndex = 1;
+  movementProgress = 0;
+  currentPopupStop = null;
+
+  stopMarkers.forEach(marker=>{
+    const element = marker.getElement();
+    const pin = element?.querySelector(".stop-pin");
+    if(pin) pin.classList.remove("done");
+  });
+
+  const first = routeStops[0];
+  busMarker.setLatLng([first.lat,first.lon]);
+  map.setView([first.lat,first.lon],15);
+
+  $("busCondition").textContent = "Not reported";
+  $("liveText").textContent = "TEST MODE";
+  $("progress").textContent = "Test restarted";
+
+  closeConditionPopup();
+  clearMessage();
+  updateNextStop();
+
+  if(typeof window.resetTestTripInFirestore === "function"){
+    window.resetTestTripInFirestore(activeTripId,first.lat,first.lon)
+      .catch(error=>{
+        console.error("Test reset save failed:",error);
+        showMessage("Test reset could not sync to Firebase.");
+      });
+  }
+}
+
+/* START NATIVE ANDROID BACKGROUND TRACKING */
+function startNativeTracking(){
+
+  if(nativeStarted) return;
+
+  if(testMode) return;
+
+  if(!window.AndroidBus ||
+     typeof AndroidBus.startBusTracking !== "function"){
+    console.log("Native Android bridge not available.");
+    return;
+  }
+
+  try{
+
+    AndroidBus.startBusTracking(
+      activeTripId,
+      "BMTC " + (trip.number || "Route"),
+      JSON.stringify(routeStops.map(stop=>({
+        name:stop.name,
+        lat:stop.lat,
+        lon:stop.lon
+      })))
+    );
+
+    nativeStarted = true;
+    $("liveText").textContent = "TRACKING ACTIVE";
+
+  }catch(error){
+
+    console.error(error);
+    showMessage("Android tracking could not start: " + error.message);
+  }
+}
+
+  /* FIRESTORE CONNECTION */
+</script>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getFirestore,
+  doc,
+  updateDoc,
+  serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDSGfbo8Cr50r_7tPIy0O9D9v6_CxIcQiE",
+  authDomain: "github-321ee.firebaseapp.com",
+  projectId: "github-321ee",
+  storageBucket: "github-321ee.firebasestorage.app",
+  messagingSenderId: "38031092291",
+  appId: "1:38031092291:web:80aa166a3e43b593f042f6"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.updateTripLocation = async function(
+  tripId, latitude, longitude, accuracy, currentStopIndex
+){
+
+  await updateDoc(doc(db,"activeTrips",tripId),{
+
+    latitude:latitude,
+    longitude:longitude,
+    accuracy:accuracy ?? null,
+    currentStopIndex:currentStopIndex,
+
+    locationUpdatedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+
+  });
+};
+
+window.updateTripProgress = async function(tripId,index){
+
+  await updateDoc(doc(db,"activeTrips",tripId),{
+
+    currentStopIndex:index,
+    updatedAt:serverTimestamp()
+
+  });
+};
+
+// TEST MODE fields are separate from real GPS latitude/longitude.
+window.setTripLocationMode = async function(tripId,mode){
+  await updateDoc(doc(db,"activeTrips",tripId),{
+    locationMode:mode,
+    updatedAt:serverTimestamp()
+  });
+};
+
+window.updateTestTripLocation = async function(
+  tripId,latitude,longitude,segmentIndex,nextIndex
+){
+  await updateDoc(doc(db,"activeTrips",tripId),{
+    locationMode:"test",
+    testLatitude:latitude,
+    testLongitude:longitude,
+    testCurrentStopIndex:segmentIndex,
+    testNextStopIndex:nextIndex,
+    testLocationUpdatedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+  });
+};
+
+window.updateTestTripProgress = async function(tripId,currentIndex,nextIndex){
+  await updateDoc(doc(db,"activeTrips",tripId),{
+    locationMode:"test",
+    testCurrentStopIndex:currentIndex,
+    testNextStopIndex:nextIndex,
+    testLocationUpdatedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+  });
+};
+
+window.updateTripCondition = async function(tripId,value,stopIndex,stopName){
+  await updateDoc(doc(db,"activeTrips",tripId),{
+    busCondition:value,
+    condition:value,
+    conditionResponse:value,
+    conditionStopIndex:stopIndex,
+    conditionStopName:stopName,
+    conditionUpdatedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+  });
+};
+
+window.resetTestTripInFirestore = async function(tripId,latitude,longitude){
+  await updateDoc(doc(db,"activeTrips",tripId),{
+    locationMode:"test",
+    testLatitude:latitude,
+    testLongitude:longitude,
+    testCurrentStopIndex:0,
+    testNextStopIndex:1,
+    busCondition:"Not reported",
+    condition:"Not reported",
+    conditionResponse:"Not reported",
+    testLocationUpdatedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+  });
+};
+
+window.markTripEndedInFirestore = async function(tripId){
+
+  await updateDoc(doc(db,"activeTrips",tripId),{
+
+    tripStatus:"ended",
+    endedAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+
+  });
+};
+
+window.firestoreReady = true;
+window.dispatchEvent(new Event("vrsFirestoreReady"));
+
+console.log("VRS Firestore connected.");
+</script>
+
+<script>
+/* NATIVE GPS UPDATE */
+window.addEventListener("vrsLocationUpdate",event=>{
+
+  if(testMode) return;
+
+  const data = event.detail;
+  if(!data) return;
+
+  const lat = Number(data.lat);
+  const lon = Number(data.lon);
+  const accuracy = Number(data.accuracy);
+
+  if(!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+  busMarker.setLatLng([lat,lon]);
+
+  $("liveText").textContent = "GPS CONNECTED";
+
+  if(Number.isFinite(accuracy)){
+    $("accuracy").textContent =
+      "GPS: ±" + Math.round(accuracy) + " m";
+  }
+
+  saveLocationToFirestore(
+    lat,
+    lon,
+    Number.isFinite(accuracy) ? accuracy : null
+  );
+});
+
+/* NATIVE STOP ARRIVAL */
+window.addEventListener("vrsStopArrived",event=>{
+
+  if(testMode) return;
+
+  const data = event.detail;
+  if(!data) return;
+
+  const index = Number(data.index);
+
+  if(!Number.isInteger(index) ||
+     index < 0 ||
+     index >= routeStops.length) return;
+
+  const stop = routeStops[index];
+
+  busMarker.setLatLng([stop.lat,stop.lon]);
+  map.panTo([stop.lat,stop.lon]);
+
+  markStopCompleted(index);
+  showConditionPopup(index);
+});
+
+/* CONDITION ANSWER FROM ANDROID NOTIFICATION */
+window.addEventListener("vrsConditionReported",event=>{
+
+  const data = event.detail;
+  if(!data) return;
+
+  $("busCondition").textContent =
+    String(data.condition || "Not reported")
+      .replaceAll("_"," ");
+
+  closeConditionPopup();
+});
+
+/* ANDROID ERROR */
+window.addEventListener("vrsTrackingError",event=>{
+  showMessage(
+    event.detail?.message || "Android tracking error."
+  );
+});
+
+/* BROWSER GPS FOR LIVE MAP */
+function startGPS(){
+
+  if(!navigator.geolocation){
+    showMessage(
+      "Browser GPS unavailable. Native Android tracking may still work."
+    );
+    return;
+  }
+
+  watchId = navigator.geolocation.watchPosition(
+
+    position=>{
+
+      if(testMode) return;
+
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const accuracy = position.coords.accuracy;
+
+      busMarker.setLatLng([lat,lon]);
+
+      $("accuracy").textContent =
+        "GPS: ±" + Math.round(accuracy) + " m";
+
+      $("liveText").textContent = "GPS CONNECTED";
+
+      if(!gpsStarted){
+        map.setView([lat,lon],15);
+        gpsStarted = true;
+      }
+
+      saveLocationToFirestore(lat,lon,accuracy);
+    },
+
+    error=>{
+
+      console.warn("Browser GPS:",error.message);
+
+      if(error.code === 1){
+        showMessage("Location permission denied. Enable location permission.");
+      }else if(error.code === 2){
+        showMessage("GPS unavailable. Turn on phone location.");
+      }else if(error.code === 3){
+        showMessage("GPS timed out. Native tracking may still continue.");
+      }
+    },
+
+    {
+      enableHighAccuracy:true,
+      maximumAge:1000,
+      timeout:20000
+    }
+  );
+}
+
+/* BACK TO HOME */
+function backHome(){
+  location.href = "home.html";
+}
+
+/* END TRIP */
+async function finishTrip(){
+
+  if(!confirm("Are you sure you want to end this trip?")) return;
+
+  $("liveText").textContent = "ENDING TRIP";
+
+  try{
+
+    await window.markTripEndedInFirestore(activeTripId);
+
+  }catch(error){
+
+    console.error("Trip ending failed:",error);
+
+    alert("Could not end trip in Firestore. Check your internet and try again.");
+
+    $("liveText").textContent = "TRIP ACTIVE";
+    return;
+  }
+
+  if(watchId !== null){
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+
+  if(window.AndroidBus &&
+     typeof AndroidBus.stopBusTracking === "function"){
+
+    try{
+      AndroidBus.stopBusTracking();
+    }catch(error){
+      console.error(error);
+    }
+  }
+
+  sessionStorage.removeItem("vrsActiveTrip");
+
+  sessionStorage.setItem(
+    "vrsTripEndedAt",
+    String(Date.now())
+  );
+
+  location.replace("home.html");
+}
+
+/* EXPOSE BUTTON FUNCTIONS */
+window.moveBus = moveBus;
+window.resetTest = resetTest;
+window.backHome = backHome;
+window.finishTrip = finishTrip;
+window.selectCondition = selectCondition;
+window.closeConditionPopup = closeConditionPopup;
+
+/* CONNECT HOME FEATURES > TEST MODE */
+function applyTestModeSetting(){
+
+  testMode = localStorage.getItem(TEST_MODE_KEY) === "true";
+  $("testControls").classList.toggle("active",testMode);
+
+  if(testMode){
+    animationRunning = false;
+    if(animationFrameId !== null){
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+
+    $("liveText").textContent = "TEST MODE";
+    $("accuracy").textContent = "SIMULATED LOCATION";
+    if(routeStops.length){
+      const first = routeStops[0];
+      busMarker.setLatLng([first.lat,first.lon]);
+      map.setView([first.lat,first.lon],15);
+    }
+
+    if(typeof window.setTripLocationMode === "function"){
+      window.setTripLocationMode(activeTripId,"test")
+        .catch(error=>console.error("Could not set test mode:",error));
+    }
+  }else{
+    animationRunning = false;
+    if(animationFrameId !== null){
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+
+    $("liveText").textContent = "GPS CONNECTING";
+    if(typeof window.setTripLocationMode === "function"){
+      window.setTripLocationMode(activeTripId,"real")
+        .catch(error=>console.error("Could not set real mode:",error));
+    }
+  }
+}
+
+window.addEventListener("vrsFirestoreReady",()=>{
+  if(testMode && typeof window.setTripLocationMode === "function"){
+    window.setTripLocationMode(activeTripId,"test")
+      .catch(error=>console.error("Could not set test mode:",error));
+  }
+});
+
+window.addEventListener("storage",event=>{
+  if(event.key === TEST_MODE_KEY){
+    applyTestModeSetting();
+  }
+});
+
+/* INITIALIZE MAP */
+if(renderRoute()){
+
+  applyTestModeSetting();
+
+  if(!testMode){
+    startNativeTracking();
+  }
+
+  startGPS();
+
+}
+</script>
+
+</body>
+</html>
